@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Đọc văn bản & Tạo nhắc lịch sự kiện</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- Lucian UX/UI Prompts #447, #448, #462, #211, #032, #070 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev -->
+<style>
+:root{
+  color-scheme:light;
+  --ux-page:#F4F2EE;
+  --ux-surface:#FFFFFF;
+  --ux-surface-2:#F5F3EF;
+  --ux-surface-3:#EAE7E1;
+  --ux-ink:#16151B;
+  --ux-ink-2:#57535F;
+  --ux-ink-3:#8E8A97;
+  --ux-line:rgba(22,21,27,.09);
+  --ux-line-2:rgba(22,21,27,.17);
+  --ux-accent:#6A57F2;
+  --ux-accent-2:#2F8FE0;
+  --ux-accent-soft:rgba(106,87,242,.12);
+  --ux-accent-ink:#FFFFFF;
+  --ux-mint:#119C72;
+  --ux-mint-soft:rgba(17,156,114,.12);
+  --ux-warn:#D6731E;
+  --ux-warn-soft:rgba(214,115,30,.12);
+  --ux-danger:#D93A55;
+  --ux-danger-soft:rgba(217,58,85,.12);
+  --ux-glass:rgba(255,255,255,.72);
+  --ux-glass-strong:rgba(255,255,255,.88);
+  --ux-glass-line:rgba(255,255,255,.85);
+  --ux-shadow:rgba(40,30,80,.14);
+  --ux-shadow-strong:rgba(40,30,80,.3);
+  --ux-grad:linear-gradient(120deg,#7B61FF,#3D8BFF 55%,#1FB89A);
+  --ux-ease:cubic-bezier(.2,.8,.2,1);
+  --ux-spring:cubic-bezier(.34,1.45,.64,1);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ux-page:#07080D;
+    --ux-surface:#13141C;
+    --ux-surface-2:#1A1B25;
+    --ux-surface-3:#252632;
+    --ux-ink:#F4F0E8;
+    --ux-ink-2:rgba(244,240,232,.68);
+    --ux-ink-3:rgba(244,240,232,.42);
+    --ux-line:rgba(255,255,255,.08);
+    --ux-line-2:rgba(255,255,255,.16);
+    --ux-accent:#B7A4FF;
+    --ux-accent-2:#7DB4FF;
+    --ux-accent-soft:rgba(183,164,255,.15);
+    --ux-accent-ink:#0B0C12;
+    --ux-mint:#7EE8C0;
+    --ux-mint-soft:rgba(126,232,192,.14);
+    --ux-warn:#FFB26B;
+    --ux-warn-soft:rgba(255,178,107,.14);
+    --ux-danger:#FF7D8C;
+    --ux-danger-soft:rgba(255,125,140,.14);
+    --ux-glass:rgba(19,20,28,.72);
+    --ux-glass-strong:rgba(19,20,28,.88);
+    --ux-glass-line:rgba(255,255,255,.16);
+    --ux-shadow:rgba(0,0,0,.45);
+    --ux-shadow-strong:rgba(0,0,0,.72);
+    --ux-grad:linear-gradient(120deg,#B7A4FF,#7DB4FF 55%,#A5F2D3);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ux-page:#07080D;
+  --ux-surface:#13141C;
+  --ux-surface-2:#1A1B25;
+  --ux-surface-3:#252632;
+  --ux-ink:#F4F0E8;
+  --ux-ink-2:rgba(244,240,232,.68);
+  --ux-ink-3:rgba(244,240,232,.42);
+  --ux-line:rgba(255,255,255,.08);
+  --ux-line-2:rgba(255,255,255,.16);
+  --ux-accent:#B7A4FF;
+  --ux-accent-2:#7DB4FF;
+  --ux-accent-soft:rgba(183,164,255,.15);
+  --ux-accent-ink:#0B0C12;
+  --ux-mint:#7EE8C0;
+  --ux-mint-soft:rgba(126,232,192,.14);
+  --ux-warn:#FFB26B;
+  --ux-warn-soft:rgba(255,178,107,.14);
+  --ux-danger:#FF7D8C;
+  --ux-danger-soft:rgba(255,125,140,.14);
+  --ux-glass:rgba(19,20,28,.72);
+  --ux-glass-strong:rgba(19,20,28,.88);
+  --ux-glass-line:rgba(255,255,255,.16);
+  --ux-shadow:rgba(0,0,0,.45);
+  --ux-shadow-strong:rgba(0,0,0,.72);
+  --ux-grad:linear-gradient(120deg,#B7A4FF,#7DB4FF 55%,#A5F2D3);
+}
+
+.ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
+.ux{
+  font-family:"Inter","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  -webkit-tap-highlight-color:transparent;
+  word-break:keep-all;overflow-wrap:break-word;
+}
+
+:where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
+:where(.ux) button{cursor:pointer}
+.ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.ux [hidden]{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  .ux,.ux *,.ux *::before,.ux *::after,
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+}
+
+/* =========================================================
+   LUCIAN #447 DAY / NIGHT SWITCH
+   ========================================================= */
+.theme-switch-shell{
+  position:relative;
+  width:98px;
+  height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  direction:ltr;
+}
+.u447{
+  position:relative;
+  width:176px;
+  height:74px;
+  display:grid;
+  place-items:center;
+  transform:scale(.555);
+  transform-origin:center;
+  flex-shrink:0;
+}
+.u447-b{position:relative;width:176px;height:74px;padding:0;border:0;border-radius:37px;overflow:hidden;isolation:isolate;background:#4FA8F7;box-shadow:inset 0 3px 7px rgba(0,0,0,.28),inset 0 -1px 2px rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.06),0 10px 24px -14px rgba(20,40,90,.55);transition:transform .45s var(--ux-spring),box-shadow .4s var(--ux-ease)}
+.u447-b:hover{transform:scale(1.03);box-shadow:inset 0 3px 7px rgba(0,0,0,.28),inset 0 -1px 2px rgba(255,255,255,.25),0 0 0 2px var(--ux-accent-soft),0 12px 26px -10px var(--ux-shadow)}
+.u447-b:active{transform:scale(.96)}
+.u447 .u447-b:focus-visible{outline:3px solid var(--ux-accent);outline-offset:5px}
+.u447-b>*{position:absolute;pointer-events:none}
+.u447-sky{inset:0;background:linear-gradient(180deg,#3E97EC,#86C8FF);transition:opacity .6s}
+.u447-ngt{inset:0;opacity:0;background:linear-gradient(180deg,#151840,#2C3170);transition:opacity .6s}
+.u447-halo{left:6px;top:6px;width:62px;height:62px;transition:transform .75s var(--ux-spring)}
+.u447-halo i{position:absolute;left:50%;top:50%;border-radius:50%;background:rgba(255,255,255,.12);transform:translate(-50%,-50%)}
+.u447-halo i:nth-child(1){width:96px;height:96px}
+.u447-halo i:nth-child(2){width:132px;height:132px;background:rgba(255,255,255,.09)}
+.u447-halo i:nth-child(3){width:170px;height:170px;background:rgba(255,255,255,.06)}
+.u447-cl{right:-14px;bottom:-16px;width:136px;height:68px;transition:transform .6s var(--ux-ease) .05s}
+.u447-cl g{animation:u447-drift 7s ease-in-out infinite alternate}
+.u447-cl g+g{animation-duration:5.5s}
+@keyframes u447-drift{to{transform:translateX(-5px)}}
+.u447-sr{left:16px;top:8px;width:90px;height:58px;opacity:0;transform:translateY(-36px);transition:transform .6s var(--ux-ease),opacity .4s}
+.u447-sr path,.u447-sr circle{fill:#FFFFFF;transform-box:fill-box;transform-origin:center;animation:u447-tw 2.4s ease-in-out infinite}
+.u447-sr :nth-child(2n){animation-delay:-.8s}
+.u447-sr :nth-child(3n){animation-delay:-1.6s}
+@keyframes u447-tw{50%{opacity:.45;transform:scale(.7)}}
+.u447-th{left:6px;top:6px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE27A,#FFC21F 60%,#F2A900);box-shadow:0 4px 8px rgba(0,0,0,.28),inset -3px -4px 6px rgba(190,110,0,.35),inset 3px 3px 5px rgba(255,255,255,.45);transition:transform .75s var(--ux-spring)}
+.u447-th::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4F3FA,#D6D3E6 65%,#B9B5CF);box-shadow:inset -3px -4px 6px rgba(70,64,110,.35),inset 3px 3px 5px rgba(255,255,255,.6);opacity:0;transition:opacity .45s .1s}
+.u447-th svg{position:absolute;inset:0;width:62px;height:62px}
+.u447-th circle{fill:#A9A4C4;opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:opacity .3s,transform .5s var(--ux-spring)}
+.u447-th circle:nth-child(2){transition-delay:.06s}
+.u447-th circle:nth-child(3){transition-delay:.12s}
+.u447-b[aria-checked="true"] .u447-ngt{opacity:1}
+.u447-b[aria-checked="true"] .u447-halo{transform:translateX(102px)}
+.u447-b[aria-checked="true"] .u447-th{transform:translateX(102px) rotate(200deg)}
+.u447-b[aria-checked="true"] .u447-th::before{opacity:1}
+.u447-b[aria-checked="true"] .u447-th circle{opacity:1;transform:none;transition-delay:.25s}
+.u447-b[aria-checked="true"] .u447-cl{transform:translateY(56px);transition-delay:0s}
+.u447-b[aria-checked="true"] .u447-sr{opacity:1;transform:none;transition-delay:.15s}
+
+/* =========================================================
+   LUCIAN #448 ANIMATED GLOBE LANGUAGE SWITCHER
+   ========================================================= */
+.u448{position:relative;display:inline-flex;align-items:center;z-index:40}
+.u448-w{position:relative;height:44px;min-width:130px;display:flex;align-items:center}
+.u448-b{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 11px;border:0;border-radius:22px;background:var(--ux-surface);color:var(--ux-ink);font-size:14px;font-weight:650;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--ux-line-2),0 6px 16px -10px var(--ux-shadow-strong);transition:box-shadow .2s,transform .4s var(--ux-spring),background-color .35s var(--ux-ease)}
+.u448-b:hover{box-shadow:inset 0 0 0 1px var(--ux-accent),0 8px 20px -10px var(--ux-shadow-strong)}
+.u448-b:active{transform:scale(.96)}
+.u448 .u448-b:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.u448-g{width:22px;height:22px;flex:none;color:var(--ux-accent)}
+.u448-g svg{width:22px;height:22px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.u448-g .mer{transform:translateX(0)}
+.u448-g.is-spin .mer{animation:u448-roll .9s cubic-bezier(.3,.7,.2,1)}
+.u448-g.is-spin svg{animation:u448-tilt .9s var(--ux-spring)}
+@keyframes u448-roll{from{transform:translateX(-16px)}}
+@keyframes u448-tilt{30%{transform:rotate(-24deg) scale(1.12)}}
+.u448-lb{display:grid;grid-template-columns:minmax(0,1fr);overflow-x:clip;transition:width .45s var(--ux-spring)}
+.u448-lb span{grid-area:1/1;justify-self:start;width:max-content;white-space:nowrap;transition:opacity .2s,transform .4s var(--ux-spring),filter .2s}
+.u448-lb span.is-out{opacity:0;transform:translateY(-10px);filter:blur(2px)}
+.u448-lb span.is-in{animation:u448-in .45s var(--ux-spring)}
+@keyframes u448-in{from{opacity:0;transform:translateY(10px);filter:blur(2px)}}
+.u448-cv{width:12px;height:12px;flex:none;fill:none;stroke:var(--ux-ink-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ux-spring)}
+.u448-b[aria-expanded="true"] .u448-cv{transform:rotate(180deg)}
+.u448-p{position:absolute;inset-inline-start:0;top:52px;width:230px;max-height:296px;overflow-y:auto;margin:0;padding:6px;list-style:none;border-radius:16px;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line-2),0 24px 48px -16px var(--ux-shadow-strong),0 6px 16px -6px var(--ux-shadow);transform-origin:20% -20px;transform:scale(.3) translateY(-8px);opacity:0;visibility:hidden;outline:none;z-index:100;transition:transform .25s var(--ux-ease),opacity .18s,visibility 0s .25s}
+.u448-p::-webkit-scrollbar{width:5px}
+.u448-p::-webkit-scrollbar-thumb{background:var(--ux-line-2);border-radius:999px}
+.u448.is-open .u448-p{transform:none;opacity:1;visibility:visible;transition:transform .55s var(--ux-spring),opacity .15s,visibility 0s}
+.u448-o{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:10px;font-size:13.5px;color:var(--ux-ink);cursor:pointer;opacity:0;transform:translateY(-6px);transition:background .15s,opacity .15s,transform .35s var(--ux-spring)}
+.u448.is-open .u448-o{opacity:1;transform:none;transition-delay:0s,calc(40ms + min(var(--i), 8) * 24ms),calc(40ms + min(var(--i), 8) * 24ms)}
+.u448-o:hover,.u448-o.is-act{background:var(--ux-surface-2)}
+.u448-o span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u448-o em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--ux-ink-3)}
+.u448-o svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ux-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s var(--ux-spring)}
+.u448-o[aria-selected="true"]{font-weight:700;color:var(--ux-accent)}
+.u448-o[aria-selected="true"] svg{opacity:1;transform:none}
+.u448-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* =========================================================
+   LUCIAN #462 SPRING PHYSICS SLIDE-TO-CONFIRM ACTION
+   ========================================================= */
+.u462{
+  position:relative;
+  width:100%;
+  display:grid;
+  place-items:center;
+  margin-top:auto;
+  padding:4px 0 2px;
+  direction:ltr;
+  transition:opacity .35s var(--ux-ease),filter .35s var(--ux-ease);
+}
+.u462.is-disabled{
+  opacity:.46;
+  filter:grayscale(.45);
+  pointer-events:none;
+}
+.u462-tr{
+  --u462-w:100%;
+  position:relative;
+  width:var(--u462-w);
+  max-width:340px;
+  height:60px;
+  border-radius:30px;
+  background:var(--ux-surface-2);
+  background:light-dark(#EEECF3,var(--ux-surface-2));
+  box-shadow:inset 0 1px 3px var(--ux-shadow),inset 0 0 0 1px var(--ux-line-2);
+  transition:width .62s cubic-bezier(.34,1.32,.5,1),max-width .62s cubic-bezier(.34,1.32,.5,1),background-color .35s var(--ux-ease),box-shadow .35s var(--ux-ease);
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.u462-fill{
+  position:absolute;left:0;top:0;bottom:0;
+  width:calc(var(--u462-x,0px) + 60px);
+  max-width:100%;
+  border-radius:inherit;
+  background:color-mix(in srgb,var(--ux-accent) 18%,transparent);
+  opacity:var(--u462-fo,1);
+  pointer-events:none;
+}
+.u462-lb{
+  position:absolute;inset:0;display:grid;place-items:center;
+  padding-left:56px;padding-right:16px;
+  font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;
+}
+.u462-sh{
+  color:var(--ux-ink-3);
+  background:linear-gradient(100deg,var(--ux-ink-3) 40%,var(--ux-ink) 50%,var(--ux-ink-3) 60%) 0 0/300% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:u462-sh 2.6s linear infinite;
+  opacity:calc(1 - var(--u462-p,0) * 1.7);
+  transform:translateX(calc(var(--u462-p,0) * 16px));
+  transition:opacity .3s var(--ux-ease);
+}
+.u462.is-disabled .u462-sh{animation:none}
+@keyframes u462-sh{0%{background-position:100% 0}70%,100%{background-position:0 0}}
+.u462-ok{
+  padding:0 54px 0 16px;
+  color:var(--ux-accent-ink);
+  opacity:0;transform:translateY(6px);filter:blur(3px);
+  transition:opacity .25s var(--ux-ease),transform .45s var(--ux-spring),filter .25s var(--ux-ease);
+}
+.u462-th{
+  position:absolute;left:4px;top:4px;width:52px;height:52px;border-radius:50%;
+  display:grid;place-items:center;
+  background:conic-gradient(from var(--u211-a),#6366F1,#22D3EE,#F472B6,#F59E0B,#6366F1);
+  animation:u211-r 4s linear infinite;
+  color:#FFFFFF;
+  box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 18px -6px var(--ux-accent),0 2px 4px -1px var(--ux-shadow);
+  transform-origin:0 50%;
+  transform:translateX(var(--u462-x,0px)) scale(var(--u462-qx,1),var(--u462-qy,1));
+  cursor:grab;touch-action:none;
+  transition:background-color .35s var(--ux-ease),color .35s var(--ux-ease),box-shadow .35s var(--ux-ease);
+}
+.u462.is-disabled .u462-th{
+  background:var(--ux-surface-3);
+  color:var(--ux-ink-3);
+  box-shadow:none;
+  animation:none;
+}
+.u462-th:active{cursor:grabbing}
+.u462 .u462-th:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.u462-th svg{position:absolute;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s var(--ux-ease),transform .45s var(--ux-spring)}
+.u462-ar{animation:u462-nd 2.6s var(--ux-ease) infinite}
+.u462-ar path+path{opacity:.45}
+.u462.is-disabled .u462-ar{animation:none}
+@keyframes u462-nd{0%,55%,100%{transform:translateX(0)}70%{transform:translateX(3px)}}
+.u462-ck{opacity:0;transform:scale(.5) rotate(-20deg)}
+.u462-ck path{stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .4s var(--ux-ease) .28s}
+.u462.is-run .u462-th{transition:none}
+.u462.is-done .u462-tr{--u462-w:186px;max-width:186px;background:var(--ux-mint);box-shadow:inset 0 0 0 1px transparent,0 14px 28px -12px var(--ux-mint)}
+.u462.is-done .u462-fill{opacity:0;transition:opacity .2s}
+.u462.is-done .u462-sh{opacity:0;transition-duration:.15s}
+.u462.is-done .u462-ok{opacity:1;transform:none;filter:none;transition-delay:.22s}
+.u462.is-done .u462-th{background:rgba(255,255,255,.24);animation:none;color:var(--ux-accent-ink);box-shadow:none;cursor:default;transition:transform .62s cubic-bezier(.34,1.32,.5,1),background-color .35s var(--ux-ease),color .35s var(--ux-ease),box-shadow .35s var(--ux-ease)}
+.u462.is-done .u462-ar{opacity:0;transform:scale(.5)}
+.u462.is-done .u462-ck{opacity:1;transform:none;transition-delay:.18s}
+.u462.is-done .u462-ck path{stroke-dashoffset:0}
+.u462.is-back .u462-th{transition:transform .62s cubic-bezier(.34,1.32,.5,1),background-color .35s var(--ux-ease),color .35s var(--ux-ease),box-shadow .35s var(--ux-ease)}
+.u462-ring{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px var(--ux-mint);opacity:0;pointer-events:none}
+.u462.is-done .u462-ring{animation:u462-ring .8s var(--ux-ease) .35s}
+@keyframes u462-ring{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.32,1.85)}}
+.u462-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* =========================================================
+   LUCIAN #032 MARCHING DASH UPLOAD ZONE & FILE PROGRESS LIST
+   ========================================================= */
+.u032{position:relative;width:100%}
+.u032-zone{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;min-height:178px;border:0;padding:18px 14px;border-radius:21px;
+  background:var(--ux-surface);color:var(--ux-ink);cursor:pointer;
+  transition:transform .5s var(--ux-spring),background-color .3s var(--ux-ease);
+}
+.u032-zone:focus-visible{outline:2px solid var(--ux-accent);outline-offset:4px}
+.u032-zone svg.u032-dash{
+  position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);
+  overflow:visible;pointer-events:none;
+}
+.u032-dash rect{
+  fill:none;stroke:var(--ux-line-2);stroke-width:2;stroke-dasharray:8 7;
+  transition:stroke .3s var(--ux-ease);
+}
+.u032-zone:hover .u032-dash rect,.u032.is-over .u032-dash rect{
+  stroke:var(--ux-accent);animation:u032-march .9s linear infinite;
+}
+@keyframes u032-march{to{stroke-dashoffset:-30}}
+.u032.is-over .u032-zone{
+  transform:scale(1.015);
+  background:color-mix(in srgb,var(--ux-accent) 7%,var(--ux-surface));
+}
+.u032-orb{
+  width:54px;height:54px;border-radius:18px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,#5B8CFF,#8B6CFF);
+  box-shadow:0 16px 28px -14px rgba(91,108,255,.8);
+  transition:transform .5s var(--ux-spring);
+  margin-bottom:10px;
+}
+.u032-orb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.u032-zone:hover .u032-orb{transform:translateY(-4px)}
+.u032.is-over .u032-orb{transform:translateY(-8px) scale(1.1) rotate(-6deg)}
+.u032-zone small{margin-top:8px;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--ux-ink-3)}
+.u032-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.u032-list{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.u032-list:empty{display:none;margin:0}
+.u032-row{
+  position:relative;display:flex;align-items:center;gap:12px;height:62px;padding:0 12px;
+  border-radius:16px;background:var(--ux-surface);
+  box-shadow:0 0 0 1px var(--ux-line),0 10px 22px -16px var(--ux-shadow-strong);
+  overflow:hidden;animation:u032-in .5s var(--ux-spring);
+}
+@keyframes u032-in{from{transform:translateY(-10px) scale(.96);opacity:0}}
+.u032-ic{
+  width:36px;height:40px;flex:none;border-radius:9px;display:grid;place-items:end center;
+  padding-bottom:5px;font-size:8.5px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--c);
+}
+.u032-meta{flex:1;min-width:0;text-align:start}
+.u032-meta b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ux-ink)}
+.u032-meta small{display:block;margin-top:2px;font-size:11.5px;color:var(--ux-ink-3);font-variant-numeric:tabular-nums}
+.u032-bar{
+  position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--ux-accent);
+  transform-origin:0 50%;transform:scaleX(var(--p,0));
+  transition:transform .2s linear,background-color .3s,opacity .5s .4s;
+}
+.u032-row.done .u032-bar{background:var(--ux-mint);opacity:0}
+.u032-row.fail .u032-bar{background:var(--ux-danger)}
+.u032-st{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center}
+.u032-st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.u032-row.done .u032-st{background:var(--ux-mint);color:var(--ux-accent-ink);animation:u032-pop .45s var(--ux-spring)}
+@keyframes u032-pop{from{transform:scale(.3)}}
+.u032-row.done .u032-st path{stroke-dasharray:16;stroke-dashoffset:16;animation:u032-draw .4s var(--ux-ease) .15s forwards}
+@keyframes u032-draw{to{stroke-dashoffset:0}}
+.u032-row.fail .u032-meta small{color:var(--ux-danger)}
+.u032-retry{
+  height:30px;padding:0 11px;border:0;border-radius:10px;
+  background:color-mix(in srgb,var(--ux-danger) 12%,transparent);
+  color:var(--ux-danger);font-size:12px;font-weight:750;white-space:nowrap;
+}
+.u032-retry:focus-visible{outline:2px solid var(--ux-danger);outline-offset:2px}
+.u032-spin{
+  width:20px;height:20px;border-radius:50%;
+  border:2.5px solid var(--ux-surface-3);border-top-color:var(--ux-accent);
+  animation:u032-rot .8s linear infinite;
+}
+@keyframes u032-rot{to{transform:rotate(360deg)}}
+
+/* =========================================================
+   LUCIAN #070 STACKED SWIPEABLE NOTIFICATIONS
+   ========================================================= */
+.u070-zone{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  width:min(360px, calc(100vw - 24px));
+  height:280px;
+  z-index:1100;
+  pointer-events:none;
+  outline:none;
+}
+@media (max-width:600px){
+  .u070-zone{left:50%;right:auto;transform:translateX(-50%);bottom:14px}
+}
+.u070-t{
+  position:absolute;left:0;right:0;bottom:0;
+  display:flex;align-items:center;gap:12px;min-height:66px;
+  padding:11px 12px 11px 14px;border-radius:20px;
+  background:var(--ux-surface);
+  box-shadow:0 0 0 1px var(--ux-line-2),0 18px 36px -16px var(--ux-shadow-strong);
+  transform-origin:50% 100%;
+  transform:translate(var(--dx,0px),var(--y,0px)) scale(var(--s,1));
+  opacity:var(--o,1);
+  transition:transform .5s var(--ux-spring),opacity .35s;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  pointer-events:auto;
+}
+.u070-t.drag{transition:none}
+.u070-t.enter{transform:translateY(90px) scale(.9);opacity:0}
+.u070-t.leave{transform:translate(var(--dx,0px),var(--y,0px)) scale(var(--s,1));opacity:0;pointer-events:none}
+.u070-t.leave.side{transform:translate(calc(var(--dir,1) * 420px),var(--y,0px)) rotate(calc(var(--dir,1) * 8deg))}
+.u070-t>*{transition:opacity .25s}
+.u070-t.back>*{opacity:0}
+.u070-ic{
+  width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);
+}
+.u070-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.u070-ic i{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:u070-spin .7s linear infinite}
+@keyframes u070-spin{to{transform:rotate(360deg)}}
+.u070-tx{flex:1;min-width:0}
+.u070-tx b{display:block;font-size:13.5px;font-weight:780;letter-spacing:-.02em;color:var(--ux-ink)}
+.u070-tx small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--ux-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u070-x{
+  width:28px;height:28px;flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:none;color:var(--ux-ink-3);pointer-events:auto;
+}
+.u070-x:hover{background:var(--ux-surface-2);color:var(--ux-ink)}
+.u070-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.u070-bar{
+  position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px;
+  background:var(--c);opacity:.55;transform-origin:0 50%;transform:scaleX(var(--left,1));
+}
+.u070-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* =========================================================
+   LUCIAN #211 AURORA CONIC BEAM, GRID, ROTATING BORDERS & MOTION
+   ========================================================= */
+@property --u211-b{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --u211-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes u211-b{to{--u211-b:360deg}}
+@keyframes u211-g{to{background-position:-200% 0}}
+@keyframes u211-r{to{--u211-a:360deg}}
+@keyframes u211-d{40%{transform:translateY(-5px);opacity:.55}}
+@keyframes u211-w{0%{opacity:0;transform:scale(.15)}12%{opacity:.6}100%{opacity:0;transform:scale(1.15)}}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { min-height: 100dvh; }
+
+body {
+  position: relative;
+  font-family: "Inter", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(85% 60% at 50% 100%, color-mix(in srgb, var(--ux-accent) 16%, transparent), transparent 72%), var(--ux-page);
+  color: var(--ux-ink);
+  display: flex;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 28px) clamp(12px, 3vw, 24px) 90px;
+  overflow-x: hidden;
+  transition: background-color 0.55s var(--ux-ease), color 0.45s var(--ux-ease);
+}
+
+/* #211 Masked Architectural Grid + Rotating Conic Beam */
+.u211-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.u211-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--ux-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ux-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  -webkit-mask: radial-gradient(75% 65% at 50% 45%, #000 30%, transparent 90%);
+  mask: radial-gradient(75% 65% at 50% 45%, #000 30%, transparent 90%);
+  opacity: 0.78;
+}
+.u211-bm {
+  position: fixed;
+  left: 50%;
+  top: 52%;
+  width: min(92vw, 900px);
+  height: min(92vw, 900px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: conic-gradient(
+    from var(--u211-b),
+    transparent 0 68%,
+    color-mix(in srgb, #6366F1 42%, transparent) 78%,
+    color-mix(in srgb, #22D3EE 38%, transparent) 85%,
+    color-mix(in srgb, #F472B6 24%, transparent) 90%,
+    transparent 95%
+  );
+  filter: blur(42px);
+  opacity: 0.52;
+  animation: u211-b 11s linear infinite;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .u211-bm { opacity: 0.36; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .u211-bm { opacity: 0.36; }
+}
+
+.app-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 4px 2px;
+}
+
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.u211-tg {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--ux-surface);
+  box-shadow: inset 0 0 0 1px var(--ux-line), 0 6px 16px -10px var(--ux-shadow-strong);
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--ux-ink-2);
+}
+.u211-tg em {
+  font-style: normal;
+  letter-spacing: -1px;
+  color: #F59E0B;
+  font-size: 11px;
+}
+.u211-cn {
+  display: inline-block;
+  height: 16px;
+  overflow: hidden;
+  vertical-align: -3px;
+  font-weight: 900;
+  color: var(--ux-ink);
+  font-variant-numeric: tabular-nums;
+}
+.u211-cn span {
+  display: block;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: transform .45s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.u211-pill-auto {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 1.5px;
+  border-radius: 999px;
+  background: conic-gradient(from var(--u211-a), #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1);
+  animation: u211-r 4s linear infinite;
+  box-shadow: 0 6px 18px -10px #6366F1;
+}
+.u211-pill-auto > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #0F1020;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(1.45rem, 3.8vw, 2.15rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.u211-gr {
+  background: linear-gradient(90deg, #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: u211-g 6s linear infinite;
+  transition: filter .4s;
+}
+.app-container.is-done .u211-gr {
+  background-image: linear-gradient(90deg, #10B981, #34D399, #22D3EE, #10B981);
+}
+
+.sub-title {
+  color: var(--ux-ink-2);
+  font-size: clamp(0.84rem, 2.1vw, 0.94rem);
+  font-weight: 500;
+  line-height: 1.5;
+  max-width: 72ch;
+}
+
+.toolbar {
+  position: relative;
+  z-index: 30;
+  background: radial-gradient(90% 120% at 15% 0%, color-mix(in srgb, var(--ux-accent) 9%, transparent), transparent 65%), var(--ux-glass);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-radius: 20px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 0 0 1px var(--ux-line), 0 18px 38px -22px var(--ux-shadow-strong);
+  transition: background-color .45s var(--ux-ease), box-shadow .45s var(--ux-ease);
+}
+
+.toolbar-left, .toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.u211-gh {
+  height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ux-surface);
+  color: var(--ux-danger);
+  box-shadow: inset 0 0 0 1px var(--ux-line-2), 0 4px 12px -8px var(--ux-shadow-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform .3s var(--ux-spring), box-shadow .25s var(--ux-ease);
+}
+.u211-gh:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--ux-danger), 0 10px 22px -12px var(--ux-danger);
+}
+.u211-gh:active { transform: scale(.96); }
+
+/* Main Grid & #211 Cards */
+.main-grid {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 860px) {
+  .main-grid { grid-template-columns: 1.02fr 0.98fr; }
+}
+
+.card {
+  position: relative;
+  border-radius: 28px;
+  padding: clamp(18px, 3vw, 24px);
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(85% 55% at 50% 100%, color-mix(in srgb, var(--ux-accent) 13%, transparent), transparent 72%), var(--ux-glass-strong);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -36px var(--ux-shadow-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  transition: transform .35s var(--ux-spring), box-shadow .4s var(--ux-ease), background .45s var(--ux-ease);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(var(--ux-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ux-line) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: center;
+  -webkit-mask: radial-gradient(70% 55% at 50% 80%, #000, transparent 80%);
+  mask: radial-gradient(70% 55% at 50% 80%, #000, transparent 80%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.card.is-done {
+  background: radial-gradient(85% 55% at 50% 100%, color-mix(in srgb, #10B981 16%, transparent), transparent 72%), var(--ux-glass-strong);
+}
+
+.u211-wv {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, #10B981 75%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, #10B981 28%, transparent);
+  opacity: 0;
+  transform: scale(.15);
+  pointer-events: none;
+  z-index: -1;
+}
+.card.is-wave .u211-wv {
+  animation: u211-w 1.15s cubic-bezier(.2, .6, .3, 1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card-header h3 {
+  font-size: 1.08rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  color: var(--ux-ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Mode Switcher (Exclusive: Upload File OR Quick Manual Event) */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+}
+.mode-btn {
+  position: relative;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--ux-ink-2);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: color .25s var(--ux-ease), background-color .3s var(--ux-ease), transform .3s var(--ux-spring), box-shadow .3s var(--ux-ease);
+}
+.mode-btn:hover { color: var(--ux-ink); }
+.mode-btn:active { transform: scale(.97); }
+.mode-btn[aria-selected="true"] {
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 8px 18px -12px var(--ux-shadow-strong);
+}
+.mode-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--u211-a), #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1);
+  animation: u211-r 4s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: u211-card .35s var(--ux-spring) both;
+}
+
+/* Manual Event Quick Form */
+.manual-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--ux-surface);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 500px) {
+  .field-row { grid-template-columns: 1fr; }
+}
+.field-group label {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--ux-ink-2);
+}
+.ux-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid var(--ux-line-2);
+  background: var(--ux-surface-2);
+  color: var(--ux-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color .25s var(--ux-ease), box-shadow .25s var(--ux-ease), background-color .25s var(--ux-ease);
+}
+.ux-input:focus {
+  border-color: var(--ux-accent);
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 3px var(--ux-accent-soft);
+}
+.manual-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ux-ink-3);
+  line-height: 1.45;
+}
+.manual-hint.is-err {
+  color: var(--ux-danger);
+}
+
+/* #211 Loading Dots */
+.u211-dots {
+  display: none;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+}
+.u211-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ux-accent);
+  animation: u211-d .9s ease-in-out infinite;
+}
+.u211-dots i:nth-child(2) { animation-delay: .12s; background: #22D3EE; }
+.u211-dots i:nth-child(3) { animation-delay: .24s; background: #F472B6; }
+.is-loading .u211-dots { display: inline-flex; }
+
+/* Drop Zone with #211 rotating conic outer ring + #032 inside */
+.drop-zone-wrap {
+  position: relative;
+  border-radius: 23px;
+  padding: 2px;
+  background: var(--ux-line);
+  transition: transform .35s var(--ux-spring), box-shadow .35s var(--ux-ease);
+}
+.drop-zone-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--u211-a), #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1);
+  animation: u211-r 3s linear infinite;
+  filter: blur(14px);
+  opacity: 0;
+  z-index: -1;
+  transition: opacity .35s var(--ux-ease);
+}
+.drop-zone-wrap:hover,
+.drop-zone-wrap.over,
+.drop-zone-wrap.is-load {
+  background: conic-gradient(from var(--u211-a), #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1);
+  animation: u211-r 2.4s linear infinite;
+  transform: translateY(-2px);
+}
+.drop-zone-wrap:hover::before,
+.drop-zone-wrap.over::before,
+.drop-zone-wrap.is-load::before {
+  opacity: .55;
+}
+.drop-zone-wrap.over { transform: scale(1.015); }
+
+/* #211 Dark-core conic CTA pill inside drop zone */
+.u211-bt {
+  position: relative;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: conic-gradient(from var(--u211-a), #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1);
+  animation: u211-r 4s linear infinite;
+  transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s;
+  box-shadow: 0 10px 26px -14px #6366F1;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.u211-bt::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(14px);
+  opacity: .35;
+  z-index: -1;
+  transition: opacity .3s;
+}
+.u032-zone:hover .u211-bt {
+  transform: translateY(-2px) scale(1.03);
+  animation-duration: 1.4s;
+}
+.u032-zone:hover .u211-bt::before { opacity: .75; }
+
+.u211-in {
+  position: relative;
+  z-index: 1;
+  padding: 0 14px;
+  height: 36px;
+  margin: 0 -14px;
+  border-radius: inherit;
+  background: #0F1020;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 850;
+}
+.u211-ar {
+  width: 14px;
+  height: 14px;
+  transition: transform .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+.u032-zone:hover .u211-ar { transform: translateX(4px); }
+
+/* Preview Box */
+.preview-box {
+  background: var(--ux-surface-2);
+  border-radius: 16px;
+  padding: 14px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--ux-ink-2);
+  line-height: 1.55;
+  min-height: 108px;
+  max-height: 165px;
+  overflow-y: auto;
+  word-break: break-word;
+  border: 1px solid var(--ux-line);
+  white-space: pre-wrap;
+  transition: background-color .4s var(--ux-ease), border-color .4s var(--ux-ease);
+}
+.preview-box::-webkit-scrollbar,
+.result-list::-webkit-scrollbar { width: 6px; height: 6px; }
+.preview-box::-webkit-scrollbar-thumb,
+.result-list::-webkit-scrollbar-thumb { background: var(--ux-line-2); border-radius: 999px; }
+
+/* Result List & Date Cards */
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.date-item {
+  position: relative;
+  background: var(--ux-surface);
+  box-shadow: inset 0 0 0 1px var(--ux-line), 0 8px 20px -14px var(--ux-shadow-strong);
+  border-inline-start: 4px solid var(--ux-accent);
+  padding: 12px 15px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  animation: u211-card .45s cubic-bezier(.3, 1.4, .5, 1) calc(var(--stagger, 0) * 65ms) forwards;
+  transition: transform .3s var(--ux-spring), box-shadow .3s var(--ux-ease);
+}
+@keyframes u211-card {
+  to { opacity: 1; transform: none; }
+}
+.date-item:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--ux-line-2), 0 14px 28px -16px var(--ux-shadow-strong);
+}
+.date-item.title-card { border-inline-start-color: var(--ux-accent); }
+.date-item.start { border-inline-start-color: #10B981; }
+.date-item.end { border-inline-start-color: var(--ux-danger); }
+.date-item.other { border-inline-start-color: #F59E0B; }
+
+.date-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.date-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--ux-ink-2);
+}
+.date-value {
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: var(--ux-ink);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-countdown {
+  background: var(--ux-surface-2);
+  color: var(--ux-danger);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ux-danger) 45%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.badge-countdown.ok {
+  color: #10B981;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #10B981 45%, transparent);
+}
+
+.date-note { font-size: 11.5px; color: var(--ux-ink-2); font-weight: 500; }
+.date-context {
+  font-size: 11.5px;
+  color: var(--ux-ink-2);
+  background: var(--ux-surface-2);
+  border: 1px solid var(--ux-line);
+  padding: 6px 10px;
+  border-radius: 10px;
+  margin-top: 3px;
+  display: block;
+  word-break: break-word;
+}
+
+.u211-ns {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ux-ink-3);
+  transition: color .3s;
+}
+.u211-ns span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.u211-ns svg { width: 12px; height: 12px; color: #10B981; flex: none; }
+.card.is-done .u211-ns { color: #10B981; }
+
+.info-box {
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 12px;
+  color: var(--ux-ink-2);
+  line-height: 1.5;
+}
+.info-box strong { color: var(--ux-ink); }
+.info-box code {
+  background: var(--ux-surface);
+  color: var(--ux-accent);
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--ux-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+}
+
+.empty-text {
+  color: var(--ux-ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  padding: 26px 14px;
+  border-radius: 16px;
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .toolbar { padding: 10px 12px; }
+  .toolbar-left, .toolbar-right { width: 100%; justify-content: space-between; }
+}
+</style>
+</head>
+<body class="ux">
+
+<div class="u211-bg" aria-hidden="true">
+  <span class="u211-bm"></span>
+</div>
+
+<div class="app-container" id="appContainer">
+  <header>
+    <div class="header-top">
+      <span class="u211-pill-auto"><span data-i18n="appTag"></span></span>
+      <span class="u211-tg">
+        <em aria-hidden="true">★★★★★</em>
+        <span><b class="u211-cn" id="visitCounter"><span>...</span></b> <span data-i18n="counterLabel"></span></span>
+      </span>
+    </div>
+    <h1>
+      <span class="u211-gr" data-i18n="appTitle"></span>
+    </h1>
+    <p class="sub-title" data-i18n="appSubtitle"></p>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <!-- Lucian #448 Globe Language Switcher -->
+      <div class="u448" id="langSwitcher">
+        <div class="u448-w">
+          <button type="button" class="u448-b" aria-haspopup="listbox" aria-expanded="false">
+            <span class="u448-g" aria-hidden="true">
+              <svg viewBox="0 0 22 22">
+                <defs><clipPath class="cp"><circle cx="11" cy="11" r="8.6"/></clipPath></defs>
+                <circle cx="11" cy="11" r="8.6"/>
+                <g class="clip">
+                  <g class="mer">
+                    <path d="M-13 2.4c-4.2 2.6-4.2 14.6 0 17.2M-13 2.4c4.2 2.6 4.2 14.6 0 17.2M-5 2.4c-4.2 2.6-4.2 14.6 0 17.2M-5 2.4c4.2 2.6 4.2 14.6 0 17.2M3 2.4c-4.2 2.6-4.2 14.6 0 17.2M3 2.4c4.2 2.6 4.2 14.6 0 17.2M11 2.4c-4.2 2.6-4.2 14.6 0 17.2M11 2.4c4.2 2.6 4.2 14.6 0 17.2M19 2.4c-4.2 2.6-4.2 14.6 0 17.2M19 2.4c4.2 2.6 4.2 14.6 0 17.2M27 2.4c-4.2 2.6-4.2 14.6 0 17.2M27 2.4c4.2 2.6 4.2 14.6 0 17.2"/>
+                  </g>
+                  <path d="M2.6 8.2h16.8M2.6 13.8h16.8"/>
+                </g>
+              </svg>
+            </span>
+            <span class="u448-lb"><span lang="vi">Tiếng Việt</span></span>
+            <svg class="u448-cv" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6 6 7.6l3-3"/></svg>
+          </button>
+          <ul class="u448-p" role="listbox" aria-label="Language" tabindex="-1"></ul>
+        </div>
+        <p class="u448-live" role="status"></p>
+      </div>
+    </div>
+
+    <div class="toolbar-right">
+      <button class="u211-gh" id="clearBtn" type="button" data-i18n="btnClear"></button>
+
+      <!-- Lucian #447 Day/Night Switch -->
+      <div class="theme-switch-shell" title="Light / Dark Mode">
+        <div class="u447">
+          <button type="button" id="themeToggle" class="u447-b" role="switch" aria-checked="false" aria-label="Dark mode">
+            <span class="u447-sky"></span>
+            <span class="u447-ngt"></span>
+            <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true">
+              <path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/>
+              <path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/>
+              <path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/>
+              <path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/>
+              <circle cx="7" cy="31" r="1.3"/>
+              <circle cx="50" cy="42" r="1.1"/>
+              <circle cx="68" cy="10" r="1.3"/>
+              <circle cx="36" cy="51" r="1"/>
+              <circle cx="76" cy="38" r="1"/>
+            </svg>
+            <span class="u447-halo"><i></i><i></i><i></i></span>
+            <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true">
+              <g fill="#CFE7FF">
+                <circle cx="34" cy="46" r="18"/>
+                <circle cx="58" cy="36" r="20"/>
+                <circle cx="86" cy="40" r="18"/>
+                <circle cx="110" cy="28" r="21"/>
+                <circle cx="132" cy="40" r="18"/>
+              </g>
+              <g fill="#FFFFFF">
+                <circle cx="22" cy="60" r="16"/>
+                <circle cx="46" cy="52" r="18"/>
+                <circle cx="74" cy="56" r="18"/>
+                <circle cx="98" cy="46" r="19"/>
+                <circle cx="124" cy="54" r="19"/>
+              </g>
+            </svg>
+            <span class="u447-th">
+              <svg viewBox="0 0 62 62" aria-hidden="true">
+                <circle cx="22" cy="24" r="6.5"/>
+                <circle cx="40" cy="38" r="8"/>
+                <circle cx="39" cy="18" r="3.6"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-grid">
+    <!-- LEFT CARD: EXCLUSIVE MODE (UPLOAD FILE OR QUICK MANUAL FORM) -->
+    <div class="card" id="uploadCard">
+      <div class="card-header">
+        <h3 data-i18n="cardInputTitle"></h3>
+      </div>
+
+      <!-- Exclusive Mode Switcher -->
+      <div class="mode-switch" role="tablist" aria-label="Input Mode">
+        <button type="button" class="mode-btn" id="modeUploadBtn" role="tab" aria-selected="true" data-i18n="modeUpload"></button>
+        <button type="button" class="mode-btn" id="modeManualBtn" role="tab" aria-selected="false" data-i18n="modeManual"></button>
+      </div>
+
+      <!-- PANEL 1: #032 UPLOAD FILE -->
+      <div class="mode-panel" id="uploadPanel">
+        <div class="drop-zone-wrap" id="dropZoneWrap">
+          <div class="u032" id="u032Root">
+            <button class="u032-zone" id="dropZone" type="button">
+              <svg class="u032-dash" aria-hidden="true"><rect width="100%" height="100%" rx="20"/></svg>
+              <span class="u032-orb" aria-hidden="true">
+                <svg viewBox="0 0 28 28"><path d="M8.5 20.5H7a5 5 0 0 1-.6-10 7 7 0 0 1 13.4-1.6A5.5 5.5 0 0 1 21 20.5h-1.5M14 13v10M10.5 16.5L14 13l3.5 3.5"/></svg>
+              </span>
+              <span class="u211-bt" aria-hidden="true">
+                <span class="u211-in">
+                  <span data-i18n="dropZoneMain"></span>
+                  <svg class="u211-ar" viewBox="0 0 14 14"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </span>
+              <small data-i18n="dropZoneFormats"></small>
+            </button>
+            <input class="u032-file" type="file" id="fileInput" tabindex="-1" aria-hidden="true" accept=".doc,.docx,.pdf,.xls,.xlsx,.csv,.txt">
+            <ul class="u032-list" id="u032List" aria-live="polite"></ul>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top:2px">
+          <span style="font-size:12px;color:var(--ux-ink-2);font-weight:700" data-i18n="previewTitle"></span>
+        </div>
+        <div class="preview-box" id="previewBox">
+          <em style="color:var(--ux-ink-3)" data-i18n="previewEmpty"></em>
+        </div>
+      </div>
+
+      <!-- PANEL 2: QUICK MANUAL EVENT (NO FILE) -->
+      <div class="mode-panel" id="manualPanel" hidden>
+        <div class="manual-form">
+          <div class="field-group">
+            <label for="manualTitle" data-i18n="manualTitleLabel"></label>
+            <input type="text" id="manualTitle" class="ux-input" maxlength="120" autocomplete="off">
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="manualStart" data-i18n="manualStartLabel"></label>
+              <input type="date" id="manualStart" class="ux-input">
+            </div>
+            <div class="field-group">
+              <label for="manualEnd" data-i18n="manualEndLabel"></label>
+              <input type="date" id="manualEnd" class="ux-input">
+            </div>
+          </div>
+
+          <p class="manual-hint" id="manualHint" data-i18n="manualHint"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT CARD: RESULT & #462 SLIDE TO CREATE -->
+    <div class="card" id="resultCard">
+      <span class="u211-wv" aria-hidden="true"></span>
+      <div class="card-header">
+        <h3 data-i18n="cardResultTitle"></h3>
+      </div>
+
+      <div class="result-list" id="resultList">
+        <div class="empty-text" data-i18n="resultEmpty"></div>
+      </div>
+
+      <!-- Lucian #462 Slide-to-Confirm Reminder Creator -->
+      <div class="u462 is-disabled" id="createSwipe">
+        <div class="u462-tr">
+          <i class="u462-fill"></i>
+          <span class="u462-lb u462-sh" id="swipePromptLabel" aria-hidden="true">Vuốt để tạo lịch</span>
+          <span class="u462-lb u462-ok" id="swipeDoneLabel" aria-hidden="true">Đã tạo!</span>
+          <div class="u462-th" role="slider" tabindex="-1" aria-disabled="true" aria-label="Slide to create reminder" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg class="u462-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/><path d="m4 7 5 5-5 5" transform="translate(-1 0)"/></svg>
+            <svg class="u462-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+          </div>
+          <i class="u462-ring"></i>
+        </div>
+        <p class="u462-live" role="status"></p>
+      </div>
+
+      <div class="u211-ns" id="u211Notes"></div>
+
+      <div class="info-box" data-i18n="infoBox"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Lucian #070 Stacked Swipeable Notifications -->
+<div class="u070-zone" id="u070Zone" role="region" aria-label="Notifications" tabindex="-1">
+  <div class="u070-live" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================
+   1. TỪ ĐIỂN ĐA NGÔN NGỮ (UI TRANSLATIONS)
+   ========================================================= */
+const TRANSLATIONS = {
+  vi: {
+    appTitle: "Đọc văn bản ➔ Tạo nhắc lịch",
+    appTag: "Tự động",
+    counterLabel: "lượt truy cập",
+    appSubtitle: "Trích xuất ngày tháng từ tài liệu hoặc tự tạo sự kiện nhanh không cần file, hỗ trợ tạo lịch nhắc nhở mỗi ngày.",
+    btnClear: "🗑️ Xóa dữ liệu",
+    cardInputTitle: "📂 Nguồn sự kiện",
+    modeUpload: "📄 Tải file văn bản",
+    modeManual: "✍️ Tạo nhanh không file",
+    dropZoneMain: "Chọn hoặc kéo thả file",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · tối đa 20 MB",
+    previewTitle: "Nội dung trích xuất",
+    previewEmpty: "Chưa có dữ liệu...",
+    manualTitleLabel: "📌 Tên sự kiện",
+    manualTitlePlaceholder: "Ví dụ: Nộp báo cáo đồ án, Họp nhóm...",
+    manualStartLabel: "🟢 Ngày bắt đầu",
+    manualEndLabel: "🔴 Ngày kết thúc",
+    manualHint: "Chỉ cần nhập tên sự kiện và chọn ngày bắt đầu / kết thúc để tạo lịch ngay (không đọc file cùng lúc).",
+    manualDateError: "⚠️ Ngày kết thúc không thể nhỏ hơn ngày bắt đầu.",
+    manualSummaryName: "📌 Tên sự kiện",
+    manualDefaultName: "Sự kiện nhắc nhở",
+    cardResultTitle: "🔍 Mốc thời gian sự kiện",
+    resultEmpty: "Chưa có mốc thời gian nào.",
+    swipePrompt: "Vuốt để tạo lịch",
+    swipeDone: "Đã tạo!",
+    noteAuto: "Nhắc nhở mỗi ngày",
+    noteOffline: "Xử lý tại máy",
+    infoBox: "<strong>💡 Cách hoạt động:</strong> Web xuất file <code>.ics</code>. Khi mở, iPhone (Lịch) hoặc Android (Google Calendar) sẽ tự đề nghị thêm sự kiện với nhắc nhở lặp lại mỗi ngày.",
+    dateStartLabel: "🟢 Ngày bắt đầu",
+    dateEndLabel: "🔴 Ngày kết thúc (hạn cuối)",
+    daysLeft: "Còn {n} ngày",
+    dayToday: "Hôm nay",
+    dayPast: "Đã qua",
+    deadlineNote: "Thông báo sẽ kéo dài đến hết ngày này (23:59).",
+    keywordPrefix: "Từ khóa:",
+    otherDatesTitle: "Mốc thời gian khác:",
+    fileDoneStatus: "Đã phân tích",
+    fileFailStatus: "Lỗi · quá giới hạn hoặc hỏng",
+    fileRetry: "Thử lại",
+    toastReadSuccessTitle: "Trích xuất thành công",
+    toastReadSuccessSub: "Đã phát hiện {n} mốc thời gian trong file",
+    toastReadFailTitle: "Không tìm thấy ngày",
+    toastReadFailSub: "Vui lòng kiểm tra lại nội dung file",
+    toastFileTooLargeTitle: "File quá lớn",
+    toastFileTooLargeSub: "Giới hạn dung lượng tối đa 20 MB",
+    toastErrorTitle: "Lỗi đọc file",
+    toastClearedTitle: "Đã xóa dữ liệu",
+    toastClearedSub: "Sẵn sàng cho lần nhập mới",
+    toastIcsTitle: "Đã tải file .ics",
+    toastIcsSub: "Mở file để thêm nhắc nhở vào Lịch",
+    toastLangTitle: "Đã đổi ngôn ngữ",
+    toastThemeDarkTitle: "Chế độ tối (Dark Mode)",
+    toastThemeLightTitle: "Chế độ sáng (Light Mode)",
+    toastModeUploadTitle: "Chế độ tải file",
+    toastModeUploadSub: "Đã chuyển sang đọc ngày từ văn bản",
+    toastModeManualTitle: "Chế độ tạo nhanh",
+    toastModeManualSub: "Điền tên sự kiện và ngày bắt đầu / kết thúc",
+    fileLoading: "Đang đọc file...",
+    analyzing: "Đang phân tích...",
+    fileEmpty: "(File trống)",
+    errorLabel: "Lỗi: "
+  },
+  en: {
+    appTitle: "Read Text ➔ Create Reminders",
+    appTag: "Auto",
+    counterLabel: "total visits",
+    appSubtitle: "Extract dates from documents or quickly create an event without a file, with daily calendar reminders.",
+    btnClear: "🗑️ Clear data",
+    cardInputTitle: "📂 Event Source",
+    modeUpload: "📄 Upload Document",
+    modeManual: "✍️ Quick Create (No File)",
+    dropZoneMain: "Choose or drop file",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · up to 20 MB",
+    previewTitle: "Extracted content",
+    previewEmpty: "No data yet...",
+    manualTitleLabel: "📌 Event Name",
+    manualTitlePlaceholder: "e.g., Project deadline, Team meeting...",
+    manualStartLabel: "🟢 Start Date",
+    manualEndLabel: "🔴 End Date",
+    manualHint: "Enter event name and start/end dates to create a reminder immediately (exclusive with file upload).",
+    manualDateError: "⚠️ End date cannot be earlier than start date.",
+    manualSummaryName: "📌 Event Name",
+    manualDefaultName: "Reminder Event",
+    cardResultTitle: "🔍 Event Timelines",
+    resultEmpty: "No dates detected yet.",
+    swipePrompt: "Slide to create",
+    swipeDone: "Created!",
+    noteAuto: "Daily reminders",
+    noteOffline: "Runs locally",
+    infoBox: "<strong>💡 How it works:</strong> Exports an <code>.ics</code> file. When opened, iPhone (Calendar) or Android (Google Calendar) will prompt to add an event with daily repeating reminders.",
+    dateStartLabel: "🟢 Start Date",
+    dateEndLabel: "🔴 End Date (Deadline)",
+    daysLeft: "{n} days left",
+    dayToday: "Today",
+    dayPast: "Passed",
+    deadlineNote: "Reminders will last until the end of this day (23:59).",
+    keywordPrefix: "Keyword:",
+    otherDatesTitle: "Other dates:",
+    fileDoneStatus: "Analyzed",
+    fileFailStatus: "Failed · too large or invalid",
+    fileRetry: "Retry",
+    toastReadSuccessTitle: "Extraction complete",
+    toastReadSuccessSub: "Detected {n} dates in document",
+    toastReadFailTitle: "No dates found",
+    toastReadFailSub: "Check document content or use Quick Create",
+    toastFileTooLargeTitle: "File too large",
+    toastFileTooLargeSub: "Maximum file size is 20 MB",
+    toastErrorTitle: "Read error",
+    toastClearedTitle: "Data cleared",
+    toastClearedSub: "Ready for new input",
+    toastIcsTitle: ".ics file downloaded",
+    toastIcsSub: "Open file to add event to Calendar",
+    toastLangTitle: "Language updated",
+    toastThemeDarkTitle: "Dark mode enabled",
+    toastThemeLightTitle: "Light mode enabled",
+    toastModeUploadTitle: "File Upload Mode",
+    toastModeUploadSub: "Switched to extracting dates from file",
+    toastModeManualTitle: "Quick Create Mode",
+    toastModeManualSub: "Enter event name and start / end dates",
+    fileLoading: "Reading file...",
+    analyzing: "Analyzing...",
+    fileEmpty: "(Empty file)",
+    errorLabel: "Error: "
+  },
+  zh: {
+    appTitle: "阅读文本 ➔ 创建提醒",
+    appTag: "自动",
+    counterLabel: "次访问",
+    appSubtitle: "从文档中智能提取日期，或无需文件快速创建事件并生成每日重复提醒。",
+    btnClear: "🗑️ 清除数据",
+    cardInputTitle: "📂 事件来源",
+    modeUpload: "📄 上传文档",
+    modeManual: "✍️ 快速创建 (无文件)",
+    dropZoneMain: "选择或拖拽文件",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · 最大 20 MB",
+    previewTitle: "提取的内容",
+    previewEmpty: "暂无数据...",
+    manualTitleLabel: "📌 事件名称",
+    manualTitlePlaceholder: "例如：提交项目报告、团队会议...",
+    manualStartLabel: "🟢 开始日期",
+    manualEndLabel: "🔴 结束日期",
+    manualHint: "填写事件名称及开始/结束日期即可立即创建（与上传文件互斥）。",
+    manualDateError: "⚠️ 结束日期不能早于开始日期。",
+    manualSummaryName: "📌 事件名称",
+    manualDefaultName: "提醒事件",
+    cardResultTitle: "🔍 事件时间节点",
+    resultEmpty: "尚未检测到日期。",
+    swipePrompt: "滑动创建提醒",
+    swipeDone: "已创建!",
+    noteAuto: "每日重复提醒",
+    noteOffline: "本地处理",
+    infoBox: "<strong>💡 运作方式:</strong> 导出 <code>.ics</code> 文件。打开后，iPhone (日历) 或 Android (Google 日历) 将提示添加每日重复提醒的事件。",
+    dateStartLabel: "🟢 开始日期",
+    dateEndLabel: "🔴 结束日期 (截止)",
+    daysLeft: "剩余 {n} 天",
+    dayToday: "今天",
+    dayPast: "已过期",
+    deadlineNote: "提醒将持续到当天结束 (23:59)。",
+    keywordPrefix: "关键词:",
+    otherDatesTitle: "其他日期:",
+    fileDoneStatus: "已分析",
+    fileFailStatus: "失败 · 文件过大或损坏",
+    fileRetry: "重试",
+    toastReadSuccessTitle: "提取成功",
+    toastReadSuccessSub: "在文档中检测到 {n} 个日期",
+    toastReadFailTitle: "未找到日期",
+    toastReadFailSub: "请检查内容或切换快速创建",
+    toastFileTooLargeTitle: "文件过大",
+    toastFileTooLargeSub: "最大限制 20 MB",
+    toastErrorTitle: "读取错误",
+    toastClearedTitle: "数据已清除",
+    toastClearedSub: "已准备好新的输入",
+    toastIcsTitle: ".ics 文件已下载",
+    toastIcsSub: "打开文件添加到日历",
+    toastLangTitle: "语言已切换",
+    toastThemeDarkTitle: "已开启深色模式",
+    toastThemeLightTitle: "已开启浅色模式",
+    toastModeUploadTitle: "文档上传模式",
+    toastModeUploadSub: "已切换至从文档提取日期",
+    toastModeManualTitle: "快速创建模式",
+    toastModeManualSub: "输入事件名称和起止日期",
+    fileLoading: "正在读取文件...",
+    analyzing: "正在分析...",
+    fileEmpty: "(空文件)",
+    errorLabel: "错误: "
+  },
+  ja: {
+    appTitle: "テキスト読取 ➔ リマインダー作成",
+    appTag: "自動",
+    counterLabel: "回アクセス",
+    appSubtitle: "文書から日付を抽出、またはファイルなしで素早くイベントを作成して毎日のリマインダーを生成。",
+    btnClear: "🗑️ データ消去",
+    cardInputTitle: "📂 イベント入力元",
+    modeUpload: "📄 ファイル読込",
+    modeManual: "✍️ クイック作成",
+    dropZoneMain: "ファイルを選択・ドロップ",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · 最大 20 MB",
+    previewTitle: "抽出内容",
+    previewEmpty: "データなし...",
+    manualTitleLabel: "📌 イベント名",
+    manualTitlePlaceholder: "例：レポート提出、定例ミーティング...",
+    manualStartLabel: "🟢 開始日",
+    manualEndLabel: "🔴 終了日",
+    manualHint: "イベント名と開始・終了日を入力するだけですぐ作成できます（ファイル読込とは排他）。",
+    manualDateError: "⚠️ 終了日は開始日以降にしてください。",
+    manualSummaryName: "📌 イベント名",
+    manualDefaultName: "リマインダー",
+    cardResultTitle: "🔍 イベント日程",
+    resultEmpty: "日付が見つかりません。",
+    swipePrompt: "スライドで作成",
+    swipeDone: "作成完了!",
+    noteAuto: "毎日の通知",
+    noteOffline: "ローカル処理",
+    infoBox: "<strong>💡 仕組み:</strong> <code>.ics</code> ファイルを出力します。iPhone (カレンダー) または Android (Google カレンダー) で毎日のリマインダー付きイベントとして追加できます。",
+    dateStartLabel: "🟢 開始日",
+    dateEndLabel: "🔴 終了日 (締切)",
+    daysLeft: "残り {n} 日",
+    dayToday: "今日",
+    dayPast: "期限切れ",
+    deadlineNote: "リマインダーはこの日の終わり (23:59) まで続きます。",
+    keywordPrefix: "キーワード:",
+    otherDatesTitle: "その他の日付:",
+    fileDoneStatus: "解析完了",
+    fileFailStatus: "エラー · サイズ超過または読込失敗",
+    fileRetry: "再試行",
+    toastReadSuccessTitle: "抽出に成功",
+    toastReadSuccessSub: "{n} 件の日付を検出しました",
+    toastReadFailTitle: "日付が見つかりません",
+    toastReadFailSub: "内容を確認するかクイック作成をご利用ください",
+    toastFileTooLargeTitle: "ファイルが大きすぎます",
+    toastFileTooLargeSub: "上限は 20 MB です",
+    toastErrorTitle: "読込エラー",
+    toastClearedTitle: "データを消去しました",
+    toastClearedSub: "新しい入力の準備ができました",
+    toastIcsTitle: ".ics をダウンロードしました",
+    toastIcsSub: "ファイルを開いてカレンダーに追加",
+    toastLangTitle: "言語を変更しました",
+    toastThemeDarkTitle: "ダークモードを有効化",
+    toastThemeLightTitle: "ライトモードを有効化",
+    toastModeUploadTitle: "ファイル読込モード",
+    toastModeUploadSub: "文書から日付を抽出します",
+    toastModeManualTitle: "クイック作成モード",
+    toastModeManualSub: "イベント名と日付を入力してください",
+    fileLoading: "ファイルを読み込み中...",
+    analyzing: "分析中...",
+    fileEmpty: "(空ファイル)",
+    errorLabel: "エラー: "
+  },
+  ko: {
+    appTitle: "텍스트 읽기 ➔ 알림 생성",
+    appTag: "자동",
+    counterLabel: "회 방문",
+    appSubtitle: "문서에서 날짜를 추출하거나 파일 없이 빠르게 이벤트를 생성해 매일 반복 알림을 만듭니다.",
+    btnClear: "🗑️ 데이터 지우기",
+    cardInputTitle: "📂 이벤트 입력",
+    modeUpload: "📄 파일 업로드",
+    modeManual: "✍️ 파일 없이 빠른 생성",
+    dropZoneMain: "파일 선택 또는 드롭",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · 최대 20 MB",
+    previewTitle: "추출된 내용",
+    previewEmpty: "데이터 없음...",
+    manualTitleLabel: "📌 이벤트 이름",
+    manualTitlePlaceholder: "예: 프로젝트 마감, 팀 회의...",
+    manualStartLabel: "🟢 시작일",
+    manualEndLabel: "🔴 종료일",
+    manualHint: "이벤트 이름과 시작/종료일만 입력하면 바로 생성됩니다 (파일 업로드와 동시 사용 불가).",
+    manualDateError: "⚠️ 종료일은 시작일보다 빠를 수 없습니다.",
+    manualSummaryName: "📌 이벤트 이름",
+    manualDefaultName: "일정 알림",
+    cardResultTitle: "🔍 감지된 일정",
+    resultEmpty: "감지된 날짜가 없습니다.",
+    swipePrompt: "밀어서 일정 생성",
+    swipeDone: "완료!",
+    noteAuto: "매일 반복 알림",
+    noteOffline: "로컬 처리",
+    infoBox: "<strong>💡 작동 방식:</strong> <code>.ics</code> 파일을 내보냅니다. iPhone(캘린더) 또는 Android(Google 캘린더)에서 매일 반복되는 알림이 있는 이벤트로 추가할 수 있습니다.",
+    dateStartLabel: "🟢 시작일",
+    dateEndLabel: "🔴 종료일 (마감)",
+    daysLeft: "{n}일 남음",
+    dayToday: "오늘",
+    dayPast: "지남",
+    deadlineNote: "알림은 이 날짜의 끝(23:59)까지 지속됩니다.",
+    keywordPrefix: "키워드:",
+    otherDatesTitle: "기타 날짜:",
+    fileDoneStatus: "분석 완료",
+    fileFailStatus: "오류 · 크기 초과 또는 손상",
+    fileRetry: "다시 시도",
+    toastReadSuccessTitle: "추출 완료",
+    toastReadSuccessSub: "문서에서 {n}개의 날짜를 찾았습니다",
+    toastReadFailTitle: "날짜를 찾지 못함",
+    toastReadFailSub: "내용을 확인하거나 빠른 생성을 이용하세요",
+    toastFileTooLargeTitle: "파일이 너무 큽니다",
+    toastFileTooLargeSub: "최대 제한은 20 MB입니다",
+    toastErrorTitle: "읽기 오류",
+    toastClearedTitle: "데이터 지워짐",
+    toastClearedSub: "새 입력 준비 완료",
+    toastIcsTitle: ".ics 다운로드 완료",
+    toastIcsSub: "파일을 열어 캘린더에 추가하세요",
+    toastLangTitle: "언어 변경됨",
+    toastThemeDarkTitle: "다크 모드 켜짐",
+    toastThemeLightTitle: "라이트 모드 켜짐",
+    toastModeUploadTitle: "파일 업로드 모드",
+    toastModeUploadSub: "문서에서 날짜를 추출합니다",
+    toastModeManualTitle: "빠른 생성 모드",
+    toastModeManualSub: "이벤트 이름과 날짜를 입력하세요",
+    fileLoading: "파일 읽는 중...",
+    analyzing: "분석 중...",
+    fileEmpty: "(빈 파일)",
+    errorLabel: "오류: "
+  },
+  fr: {
+    appTitle: "Lire le texte ➔ Créer des rappels",
+    appTag: "Auto",
+    counterLabel: "visites",
+    appSubtitle: "Extrayez les dates d'un document ou créez rapidement un événement sans fichier avec rappels quotidiens.",
+    btnClear: "🗑️ Effacer",
+    cardInputTitle: "📂 Source de l'événement",
+    modeUpload: "📄 Importer fichier",
+    modeManual: "✍️ Création rapide",
+    dropZoneMain: "Choisir ou déposer",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · max 20 Mo",
+    previewTitle: "Contenu extrait",
+    previewEmpty: "Aucune donnée...",
+    manualTitleLabel: "📌 Nom de l'événement",
+    manualTitlePlaceholder: "Ex : Rendu projet, Réunion...",
+    manualStartLabel: "🟢 Date de début",
+    manualEndLabel: "🔴 Date de fin",
+    manualHint: "Saisissez le nom et les dates pour créer un rappel immédiatement (exclusif avec l'import de fichier).",
+    manualDateError: "⚠️ La date de fin ne peut pas précéder la date de début.",
+    manualSummaryName: "📌 Nom de l'événement",
+    manualDefaultName: "Événement Rappel",
+    cardResultTitle: "🔍 Dates de l'événement",
+    resultEmpty: "Aucune date trouvée.",
+    swipePrompt: "Glisser pour créer",
+    swipeDone: "Créé !",
+    noteAuto: "Rappels quotidiens",
+    noteOffline: "Traitement local",
+    infoBox: "<strong>💡 Fonctionnement :</strong> Exporte un fichier <code>.ics</code>. À l'ouverture, iPhone (Calendrier) ou Android (Google Agenda) proposera d'ajouter un événement avec des rappels quotidiens.",
+    dateStartLabel: "🟢 Date de début",
+    dateEndLabel: "🔴 Date de fin (Échéance)",
+    daysLeft: "{n} jours restants",
+    dayToday: "Aujourd'hui",
+    dayPast: "Passé",
+    deadlineNote: "Les rappels dureront jusqu'à la fin de cette journée (23:59).",
+    keywordPrefix: "Mot-clé:",
+    otherDatesTitle: "Autres dates:",
+    fileDoneStatus: "Analysé",
+    fileFailStatus: "Échec · trop volumineux ou invalide",
+    fileRetry: "Réessayer",
+    toastReadSuccessTitle: "Extraction réussie",
+    toastReadSuccessSub: "{n} dates détectées dans le document",
+    toastReadFailTitle: "Aucune date trouvée",
+    toastReadFailSub: "Vérifiez le fichier ou utilisez la création rapide",
+    toastFileTooLargeTitle: "Fichier trop volumineux",
+    toastFileTooLargeSub: "Limite maximale de 20 Mo",
+    toastErrorTitle: "Erreur de lecture",
+    toastClearedTitle: "Données effacées",
+    toastClearedSub: "Prêt pour une nouvelle saisie",
+    toastIcsTitle: "Fichier .ics téléchargé",
+    toastIcsSub: "Ouvrez-le pour l'ajouter au calendrier",
+    toastLangTitle: "Langue modifiée",
+    toastThemeDarkTitle: "Mode sombre activé",
+    toastThemeLightTitle: "Mode clair activé",
+    toastModeUploadTitle: "Mode import de fichier",
+    toastModeUploadSub: "Extraction automatique depuis le document",
+    toastModeManualTitle: "Mode création rapide",
+    toastModeManualSub: "Entrez le nom et les dates de l'événement",
+    fileLoading: "Lecture du fichier...",
+    analyzing: "Analyse...",
+    fileEmpty: "(Fichier vide)",
+    errorLabel: "Erreur : "
+  },
+  de: {
+    appTitle: "Text lesen ➔ Erinnerungen erstellen",
+    appTag: "Auto",
+    counterLabel: "Besuche",
+    appSubtitle: "Daten aus Dokumenten extrahieren oder schnell ohne Datei ein Ereignis mit täglichen Erinnerungen erstellen.",
+    btnClear: "🗑️ Löschen",
+    cardInputTitle: "📂 Ereignisquelle",
+    modeUpload: "📄 Datei hochladen",
+    modeManual: "✍️ Schnellerstellung",
+    dropZoneMain: "Datei wählen / ablegen",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · max. 20 MB",
+    previewTitle: "Extrahierter Inhalt",
+    previewEmpty: "Noch keine Daten...",
+    manualTitleLabel: "📌 Ereignisname",
+    manualTitlePlaceholder: "z.B. Projektfrist, Meeting...",
+    manualStartLabel: "🟢 Startdatum",
+    manualEndLabel: "🔴 Enddatum",
+    manualHint: "Name und Start-/Enddatum eingeben (nicht gleichzeitig mit Datei-Upload nutzbar).",
+    manualDateError: "⚠️ Enddatum darf nicht vor dem Startdatum liegen.",
+    manualSummaryName: "📌 Ereignisname",
+    manualDefaultName: "Erinnerungsereignis",
+    cardResultTitle: "🔍 Erkannte Zeiträume",
+    resultEmpty: "Keine Daten erkannt.",
+    swipePrompt: "Zum Erstellen ziehen",
+    swipeDone: "Erstellt!",
+    noteAuto: "Tägliche Erinnerung",
+    noteOffline: "Lokal verarbeitet",
+    infoBox: "<strong>💡 So funktioniert's:</strong> Exportiert eine <code>.ics</code>-Datei. Beim Öffnen schlägt iPhone (Kalender) oder Android (Google Kalender) ein Ereignis mit täglichen Erinnerungen vor.",
+    dateStartLabel: "🟢 Startdatum",
+    dateEndLabel: "🔴 Enddatum (Frist)",
+    daysLeft: "Noch {n} Tage",
+    dayToday: "Heute",
+    dayPast: "Vorbei",
+    deadlineNote: "Erinnerungen dauern bis zum Ende dieses Tages (23:59).",
+    keywordPrefix: "Schlüsselwort:",
+    otherDatesTitle: "Andere Daten:",
+    fileDoneStatus: "Analysiert",
+    fileFailStatus: "Fehler · zu groß oder ungültig",
+    fileRetry: "Erneut",
+    toastReadSuccessTitle: "Erfolgreich extrahiert",
+    toastReadSuccessSub: "{n} Daten im Dokument gefunden",
+    toastReadFailTitle: "Keine Daten gefunden",
+    toastReadFailSub: "Inhalt prüfen oder Schnellerstellung nutzen",
+    toastFileTooLargeTitle: "Datei zu groß",
+    toastFileTooLargeSub: "Maximal 20 MB erlaubt",
+    toastErrorTitle: "Lesefehler",
+    toastClearedTitle: "Daten gelöscht",
+    toastClearedSub: "Bereit für neue Eingabe",
+    toastIcsTitle: ".ics heruntergeladen",
+    toastIcsSub: "Zum Kalender hinzufügen öffnen",
+    toastLangTitle: "Sprache geändert",
+    toastThemeDarkTitle: "Dunkelmodus aktiviert",
+    toastThemeLightTitle: "Hellmodus aktiviert",
+    toastModeUploadTitle: "Datei-Upload-Modus",
+    toastModeUploadSub: "Daten aus Dokument extrahieren",
+    toastModeManualTitle: "Schnellerstellungs-Modus",
+    toastModeManualSub: "Ereignisname und Daten eingeben",
+    fileLoading: "Datei wird gelesen...",
+    analyzing: "Analyse...",
+    fileEmpty: "(Leere Datei)",
+    errorLabel: "Fehler: "
+  },
+  es: {
+    appTitle: "Leer texto ➔ Crear recordatorios",
+    appTag: "Auto",
+    counterLabel: "visitas",
+    appSubtitle: "Extrae fechas de documentos o crea rápidamente un evento sin archivo con recordatorios diarios.",
+    btnClear: "🗑️ Borrar datos",
+    cardInputTitle: "📂 Fuente del evento",
+    modeUpload: "📄 Subir archivo",
+    modeManual: "✍️ Crear sin archivo",
+    dropZoneMain: "Elegir o soltar archivo",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · máx 20 MB",
+    previewTitle: "Contenido extraído",
+    previewEmpty: "Sin datos aún...",
+    manualTitleLabel: "📌 Nombre del evento",
+    manualTitlePlaceholder: "Ej: Entrega de proyecto, Reunión...",
+    manualStartLabel: "🟢 Fecha de inicio",
+    manualEndLabel: "🔴 Fecha de fin",
+    manualHint: "Ingresa el nombre y las fechas para crear un recordatorio rápido (exclusivo con subir archivo).",
+    manualDateError: "⚠️ La fecha de fin no puede ser anterior al inicio.",
+    manualSummaryName: "📌 Nombre del evento",
+    manualDefaultName: "Recordatorio",
+    cardResultTitle: "🔍 Fechas del evento",
+    resultEmpty: "No se detectaron fechas.",
+    swipePrompt: "Desliza para crear",
+    swipeDone: "¡Creado!",
+    noteAuto: "Recordatorio diario",
+    noteOffline: "Procesado local",
+    infoBox: "<strong>💡 Cómo funciona:</strong> Exporta un archivo <code>.ics</code>. Al abrirlo, iPhone (Calendario) o Android (Google Calendar) te pedirá agregar un evento con recordatorios diarios.",
+    dateStartLabel: "🟢 Fecha de inicio",
+    dateEndLabel: "🔴 Fecha de fin (Límite)",
+    daysLeft: "Quedan {n} días",
+    dayToday: "Hoy",
+    dayPast: "Pasado",
+    deadlineNote: "Los recordatorios durarán hasta el final de este día (23:59).",
+    keywordPrefix: "Palabra clave:",
+    otherDatesTitle: "Otras fechas:",
+    fileDoneStatus: "Analizado",
+    fileFailStatus: "Error · demasiado grande o inválido",
+    fileRetry: "Reintentar",
+    toastReadSuccessTitle: "Extracción exitosa",
+    toastReadSuccessSub: "Se detectaron {n} fechas",
+    toastReadFailTitle: "Sin fechas",
+    toastReadFailSub: "Revisa el archivo o usa creación rápida",
+    toastFileTooLargeTitle: "Archivo demasiado grande",
+    toastFileTooLargeSub: "Límite máximo de 20 MB",
+    toastErrorTitle: "Error de lectura",
+    toastClearedTitle: "Datos borrados",
+    toastClearedSub: "Listo para nueva entrada",
+    toastIcsTitle: "Archivo .ics descargado",
+    toastIcsSub: "Abre para añadir al calendario",
+    toastLangTitle: "Idioma cambiado",
+    toastThemeDarkTitle: "Modo oscuro activado",
+    toastThemeLightTitle: "Modo claro activado",
+    toastModeUploadTitle: "Modo subir archivo",
+    toastModeUploadSub: "Extrae fechas del documento",
+    toastModeManualTitle: "Modo creación rápida",
+    toastModeManualSub: "Ingresa nombre y fechas del evento",
+    fileLoading: "Leyendo archivo...",
+    analyzing: "Analizando...",
+    fileEmpty: "(Archivo vacío)",
+    errorLabel: "Error: "
+  },
+  pt: {
+    appTitle: "Ler texto ➔ Criar lembretes",
+    appTag: "Auto",
+    counterLabel: "visitas",
+    appSubtitle: "Extraia datas de documentos ou crie rapidamente um evento sem arquivo com lembretes diários.",
+    btnClear: "🗑️ Limpar",
+    cardInputTitle: "📂 Origem do evento",
+    modeUpload: "📄 Enviar arquivo",
+    modeManual: "✍️ Criar sem arquivo",
+    dropZoneMain: "Escolher ou soltar",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · até 20 MB",
+    previewTitle: "Conteúdo extraído",
+    previewEmpty: "Sem dados...",
+    manualTitleLabel: "📌 Nome do evento",
+    manualTitlePlaceholder: "Ex: Entrega do projeto, Reunião...",
+    manualStartLabel: "🟢 Data de início",
+    manualEndLabel: "🔴 Data de término",
+    manualHint: "Preencha o nome e as datas para criar o lembrete (não pode usar junto com envio de arquivo).",
+    manualDateError: "⚠️ A data final não pode ser menor que a inicial.",
+    manualSummaryName: "📌 Nome do evento",
+    manualDefaultName: "Lembrete",
+    cardResultTitle: "🔍 Datas detectadas",
+    resultEmpty: "Nenhuma data encontrada.",
+    swipePrompt: "Deslize para criar",
+    swipeDone: "Criado!",
+    noteAuto: "Lembrete diário",
+    noteOffline: "Processado local",
+    infoBox: "<strong>💡 Como funciona:</strong> Exporta um arquivo <code>.ics</code>. Ao abrir, iPhone (Calendário) ou Android (Google Agenda) sugerirá adicionar um evento com lembretes diários.",
+    dateStartLabel: "🟢 Data de início",
+    dateEndLabel: "🔴 Data de término (Prazo)",
+    daysLeft: "{n} dias restantes",
+    dayToday: "Hoje",
+    dayPast: "Passado",
+    deadlineNote: "Os lembretes durarão até o final deste dia (23:59).",
+    keywordPrefix: "Palavra-chave:",
+    otherDatesTitle: "Outras datas:",
+    fileDoneStatus: "Analisado",
+    fileFailStatus: "Erro · muito grande ou inválido",
+    fileRetry: "Tentar",
+    toastReadSuccessTitle: "Extração concluída",
+    toastReadSuccessSub: "{n} datas encontradas no documento",
+    toastReadFailTitle: "Nenhuma data encontrada",
+    toastReadFailSub: "Verifique o arquivo ou use criação rápida",
+    toastFileTooLargeTitle: "Arquivo muito grande",
+    toastFileTooLargeSub: "Limite máximo de 20 MB",
+    toastErrorTitle: "Erro de leitura",
+    toastClearedTitle: "Dados limpos",
+    toastClearedSub: "Pronto para nova entrada",
+    toastIcsTitle: "Arquivo .ics baixado",
+    toastIcsSub: "Abra para adicionar ao calendário",
+    toastLangTitle: "Idioma alterado",
+    toastThemeDarkTitle: "Modo escuro ativado",
+    toastThemeLightTitle: "Modo claro ativado",
+    toastModeUploadTitle: "Modo de arquivo",
+    toastModeUploadSub: "Extrair datas do documento",
+    toastModeManualTitle: "Modo criação rápida",
+    toastModeManualSub: "Informe nome e datas do evento",
+    fileLoading: "Lendo arquivo...",
+    analyzing: "Analisando...",
+    fileEmpty: "(Arquivo vazio)",
+    errorLabel: "Erro: "
+  },
+  ru: {
+    appTitle: "Чтение текста ➔ Создать напоминания",
+    appTag: "Авто",
+    counterLabel: "посещений",
+    appSubtitle: "Извлекайте даты из документов или быстро создавайте событие без файла с ежедневными напоминаниями.",
+    btnClear: "🗑️ Очистить",
+    cardInputTitle: "📂 Источник события",
+    modeUpload: "📄 Загрузить файл",
+    modeManual: "✍️ Без файла",
+    dropZoneMain: "Выбрать или перетащить",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · до 20 МБ",
+    previewTitle: "Извлеченный контент",
+    previewEmpty: "Нет данных...",
+    manualTitleLabel: "📌 Название события",
+    manualTitlePlaceholder: "Напр.: Сдача отчета, Встреча...",
+    manualStartLabel: "🟢 Дата начала",
+    manualEndLabel: "🔴 Дата окончания",
+    manualHint: "Укажите название и даты начала/окончания (используется отдельно от загрузки файла).",
+    manualDateError: "⚠️ Дата окончания не может быть раньше даты начала.",
+    manualSummaryName: "📌 Название события",
+    manualDefaultName: "Напоминание",
+    cardResultTitle: "🔍 Обнаруженные даты",
+    resultEmpty: "Даты не найдены.",
+    swipePrompt: "Проведите для создания",
+    swipeDone: "Готово!",
+    noteAuto: "Ежедневные напоминания",
+    noteOffline: "Локальная обработка",
+    infoBox: "<strong>💡 Как это работает:</strong> Экспортирует файл <code>.ics</code>. При открытии iPhone (Календарь) или Android (Google Календарь) предложит добавить событие с ежедневными напоминаниями.",
+    dateStartLabel: "🟢 Дата начала",
+    dateEndLabel: "🔴 Дата окончания (Срок)",
+    daysLeft: "Осталось {n} дней",
+    dayToday: "Сегодня",
+    dayPast: "Прошло",
+    deadlineNote: "Напоминания будут длиться до конца этого дня (23:59).",
+    keywordPrefix: "Ключевое слово:",
+    otherDatesTitle: "Другие даты:",
+    fileDoneStatus: "Готово",
+    fileFailStatus: "Ошибка · файл слишком велик",
+    fileRetry: "Повтор",
+    toastReadSuccessTitle: "Успешно извлечено",
+    toastReadSuccessSub: "Найдено дат: {n}",
+    toastReadFailTitle: "Даты не найдены",
+    toastReadFailSub: "Проверьте файл или создайте вручную",
+    toastFileTooLargeTitle: "Файл слишком большой",
+    toastFileTooLargeSub: "Максимум 20 МБ",
+    toastErrorTitle: "Ошибка чтения",
+    toastClearedTitle: "Данные очищены",
+    toastClearedSub: "Готово к новому вводу",
+    toastIcsTitle: "Файл .ics загружен",
+    toastIcsSub: "Откройте для добавления в календарь",
+    toastLangTitle: "Язык изменен",
+    toastThemeDarkTitle: "Тёмная тема включена",
+    toastThemeLightTitle: "Светлая тема включена",
+    toastModeUploadTitle: "Режим загрузки файла",
+    toastModeUploadSub: "Извлечение дат из документа",
+    toastModeManualTitle: "Быстрое создание",
+    toastModeManualSub: "Введите название и даты события",
+    fileLoading: "Чтение файла...",
+    analyzing: "Анализ...",
+    fileEmpty: "(Пустой файл)",
+    errorLabel: "Ошибка: "
+  },
+  ar: {
+    appTitle: "قراءة النص ➔ إنشاء تذكيرات",
+    appTag: "تلقائي",
+    counterLabel: "زيارة",
+    appSubtitle: "استخرج التواريخ من المستندات أو أنشئ حدثًا سريعًا بدون ملف مع تذكيرات يومية.",
+    btnClear: "🗑️ مسح البيانات",
+    cardInputTitle: "📂 مصدر الحدث",
+    modeUpload: "📄 رفع مستند",
+    modeManual: "✍️ إنشاء سريع بدون ملف",
+    dropZoneMain: "اختر أو اسحب الملف",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · حتى 20 ميجابايت",
+    previewTitle: "المحتوى المستخرج",
+    previewEmpty: "لا توجد بيانات...",
+    manualTitleLabel: "📌 اسم الحدث",
+    manualTitlePlaceholder: "مثال: تسليم التقرير، اجتماع...",
+    manualStartLabel: "🟢 تاريخ البدء",
+    manualEndLabel: "🔴 تاريخ الانتهاء",
+    manualHint: "أدخل اسم الحدث وتاريخي البدء والانتهاء (يُستخدم بشكل منفصل عن رفع الملفات).",
+    manualDateError: "⚠️ لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ البدء.",
+    manualSummaryName: "📌 اسم الحدث",
+    manualDefaultName: "تذكير الحدث",
+    cardResultTitle: "🔍 التواريخ المكتشفة",
+    resultEmpty: "لم يتم العثور على تواريخ.",
+    swipePrompt: "اسحب للإنشاء",
+    swipeDone: "تم الإنشاء!",
+    noteAuto: "تذكير يومي",
+    noteOffline: "معالجة محلية",
+    infoBox: "<strong>💡 كيف يعمل:</strong> يصدر ملف <code>.ics</code>. عند فتحه، سيقترح iPhone (التقويم) أو Android (تقويم Google) إضافة حدث مع تذكيرات يومية.",
+    dateStartLabel: "🟢 تاريخ البدء",
+    dateEndLabel: "🔴 تاريخ الانتهاء (الموعد النهائي)",
+    daysLeft: "متبقي {n} أيام",
+    dayToday: "اليوم",
+    dayPast: "انتهى",
+    deadlineNote: "ستستمر التذكيرات حتى نهاية هذا اليوم (23:59).",
+    keywordPrefix: "كلمة مفتاحية:",
+    otherDatesTitle: "تواريخ أخرى:",
+    fileDoneStatus: "تم التحليل",
+    fileFailStatus: "خطأ · الحجم كبير أو تالف",
+    fileRetry: "إعادة",
+    toastReadSuccessTitle: "تم الاستخراج بنجاح",
+    toastReadSuccessSub: "تم اكتشاف {n} تواريخ",
+    toastReadFailTitle: "لا توجد تواريخ",
+    toastReadFailSub: "تحقق من الملف أو استخدم الإنشاء السريع",
+    toastFileTooLargeTitle: "الملف كبير جدًا",
+    toastFileTooLargeSub: "الحد الأقصى 20 ميجابايت",
+    toastErrorTitle: "خطأ في القراءة",
+    toastClearedTitle: "تم مسح البيانات",
+    toastClearedSub: "جاهز لإدخال جديد",
+    toastIcsTitle: "تم تنزيل ملف .ics",
+    toastIcsSub: "افتحه للإضافة إلى التقويم",
+    toastLangTitle: "تم تغيير اللغة",
+    toastThemeDarkTitle: "تم تفعيل الوضع الداكن",
+    toastThemeLightTitle: "تم تفعيل الوضع الفاتح",
+    toastModeUploadTitle: "وضع رفع الملفات",
+    toastModeUploadSub: "استخراج التواريخ من المستند",
+    toastModeManualTitle: "وضع الإنشاء السريع",
+    toastModeManualSub: "أدخل اسم الحدث والتواريخ",
+    fileLoading: "جارٍ قراءة الملف...",
+    analyzing: "جارٍ التحليل...",
+    fileEmpty: "(ملف فارغ)",
+    errorLabel: "خطأ: "
+  },
+  it: {
+    appTitle: "Leggi testo ➔ Crea promemoria",
+    appTag: "Auto",
+    counterLabel: "visite",
+    appSubtitle: "Estrai date dai documenti o crea rapidamente un evento senza file con promemoria giornalieri.",
+    btnClear: "🗑️ Cancella",
+    cardInputTitle: "📂 Origine evento",
+    modeUpload: "📄 Carica file",
+    modeManual: "✍️ Crea senza file",
+    dropZoneMain: "Scegli o trascina file",
+    dropZoneFormats: "DOCX · PDF · XLSX · CSV · TXT · max 20 MB",
+    previewTitle: "Contenuto estratto",
+    previewEmpty: "Nessun dato...",
+    manualTitleLabel: "📌 Nome evento",
+    manualTitlePlaceholder: "Es: Consegna progetto, Riunione...",
+    manualStartLabel: "🟢 Data di inizio",
+    manualEndLabel: "🔴 Data di fine",
+    manualHint: "Inserisci nome e date per creare subito il promemoria (non usabile insieme al caricamento file).",
+    manualDateError: "⚠️ La data di fine non può precedere quella di inizio.",
+    manualSummaryName: "📌 Nome evento",
+    manualDefaultName: "Evento Promemoria",
+    cardResultTitle: "🔍 Date rilevate",
+    resultEmpty: "Nessuna data trovata.",
+    swipePrompt: "Scorri per creare",
+    swipeDone: "Creato!",
+    noteAuto: "Promemoria giornalieri",
+    noteOffline: "Elaborazione locale",
+    infoBox: "<strong>💡 Come funziona:</strong> Esporta un file <code>.ics</code>. All'apertura, iPhone (Calendario) o Android (Google Calendar) proporrà di aggiungere un evento con promemoria giornalieri.",
+    dateStartLabel: "🟢 Data di inizio",
+    dateEndLabel: "🔴 Data di fine (Scadenza)",
+    daysLeft: "{n} giorni rimasti",
+    dayToday: "Oggi",
+    dayPast: "Passato",
+    deadlineNote: "I promemoria dureranno fino alla fine di questo giorno (23:59).",
+    keywordPrefix: "Parola chiave:",
+    otherDatesTitle: "Altre date:",
+    fileDoneStatus: "Analizzato",
+    fileFailStatus: "Errore · troppo grande o non valido",
+    fileRetry: "Riprova",
+    toastReadSuccessTitle: "Estrazione completata",
+    toastReadSuccessSub: "Rilevate {n} date nel documento",
+    toastReadFailTitle: "Nessuna data trovata",
+    toastReadFailSub: "Controlla il file o usa la creazione rapida",
+    toastFileTooLargeTitle: "File troppo grande",
+    toastFileTooLargeSub: "Limite massimo 20 MB",
+    toastErrorTitle: "Errore di lettura",
+    toastClearedTitle: "Dati cancellati",
+    toastClearedSub: "Pronto per un nuovo inserimento",
+    toastIcsTitle: "File .ics scaricato",
+    toastIcsSub: "Aprilo per aggiungerlo al calendario",
+    toastLangTitle: "Lingua cambiata",
+    toastThemeDarkTitle: "Modalità scura attivata",
+    toastThemeLightTitle: "Modalità chiara attivata",
+    toastModeUploadTitle: "Modalità caricamento file",
+    toastModeUploadSub: "Estrae le date dal documento",
+    toastModeManualTitle: "Modalità creazione rapida",
+    toastModeManualSub: "Inserisci nome evento e date",
+    fileLoading: "Lettura file...",
+    analyzing: "Analisi...",
+    fileEmpty: "(File vuoto)",
+    errorLabel: "Errore: "
+  }
+};
+
+const LANG_OPTIONS = [
+  { code: 'vi', name: 'Tiếng Việt', short: 'VI' },
+  { code: 'en', name: 'English', short: 'EN' },
+  { code: 'zh', name: '简体中文', short: 'ZH' },
+  { code: 'ja', name: '日本語', short: 'JA' },
+  { code: 'ko', name: '한국어', short: 'KO' },
+  { code: 'fr', name: 'Français', short: 'FR' },
+  { code: 'de', name: 'Deutsch', short: 'DE' },
+  { code: 'es', name: 'Español', short: 'ES' },
+  { code: 'pt', name: 'Português', short: 'PT' },
+  { code: 'ru', name: 'Русский', short: 'RU' },
+  { code: 'ar', name: 'العربية', short: 'AR' },
+  { code: 'it', name: 'Italiano', short: 'IT' }
+];
+
+/* =========================================================
+   2. KHỞI TẠO & THEME / #211 / #448 / #462 / #032 / #070
+   ========================================================= */
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const $ = id => document.getElementById(id);
+const appContainer = $('appContainer'), uploadCard = $('uploadCard'), resultCard = $('resultCard');
+const modeUploadBtn = $('modeUploadBtn'), modeManualBtn = $('modeManualBtn');
+const uploadPanel = $('uploadPanel'), manualPanel = $('manualPanel');
+const manualTitle = $('manualTitle'), manualStart = $('manualStart'), manualEnd = $('manualEnd'), manualHint = $('manualHint');
+const dropZoneWrap = $('dropZoneWrap'), u032Root = $('u032Root'), dropZone = $('dropZone'), fileInput = $('fileInput'), u032List = $('u032List');
+const previewBox = $('previewBox'), resultList = $('resultList');
+const clearBtn = $('clearBtn'), themeToggle = $('themeToggle'), visitCounter = $('visitCounter'), u211Notes = $('u211Notes');
+
+let currentMode = 'upload'; // 'upload' | 'manual' (strictly mutually exclusive)
+let currentData = { text: '', event: null, eventData: null, lang: 'vi', hasFile: false, customTitle: '' };
+let currentLang = 'vi';
+
+function t(key, vars = {}) {
+  let str = TRANSLATIONS[currentLang][key] || TRANSLATIONS['vi'][key] || key;
+  for (const [k, v] of Object.entries(vars)) {
+    str = str.replace(new RegExp(`{${k}}`, 'g'), v);
+  }
+  return str;
+}
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggle.setAttribute('aria-checked', String(isDark));
+  localStorage.setItem('app_theme', theme);
+}
+
+/* #211 Rolling Number Counter (Global Visits) */
+function rollCounter(n, animate = true) {
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const formatted = Number(n).toLocaleString('en-US');
+  const old = visitCounter.lastChild;
+  const nw = document.createElement('span');
+  nw.textContent = formatted;
+  if (!animate || rm || !old || old.textContent === formatted) {
+    visitCounter.innerHTML = '';
+    visitCounter.appendChild(nw);
+    return;
+  }
+  visitCounter.appendChild(nw);
+  void nw.offsetWidth;
+  old.style.transform = nw.style.transform = 'translateY(-16px)';
+  setTimeout(() => {
+    if (old.parentNode) old.remove();
+    nw.style.transition = 'none';
+    nw.style.transform = 'none';
+    void nw.offsetWidth;
+    nw.style.transition = '';
+  }, 460);
+}
+
+async function trackVisit() {
+  try {
+    if (location.protocol === 'file:') throw new Error('local file');
+    const res = await fetch('/api/visits', { method: 'POST', cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (typeof data.count === 'number') {
+      rollCounter(data.count, true);
+      return;
+    }
+  } catch (e) {
+    // Fallback when opened locally without Vercel Serverless API
+  }
+  const localVisits = (parseInt(localStorage.getItem('doc_reminder_local_visits') || '0', 10) || 0) + 1;
+  localStorage.setItem('doc_reminder_local_visits', String(localVisits));
+  rollCounter(localVisits, true);
+}
+
+function renderU211Notes() {
+  const CHK = '<svg viewBox="0 0 11 11" aria-hidden="true"><path d="M2.2 5.8l2 2L8.8 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  u211Notes.innerHTML = '';
+  [t('noteAuto'), t('noteOffline')].forEach(txt => {
+    const s = document.createElement('span');
+    s.innerHTML = CHK;
+    s.appendChild(document.createTextNode(txt));
+    u211Notes.appendChild(s);
+  });
+}
+
+function triggerResultWave() {
+  resultCard.classList.remove('is-wave');
+  void resultCard.offsetWidth;
+  resultCard.classList.add('is-wave');
+}
+
+/* =========================================================
+   #070 STACKED SWIPEABLE NOTIFICATION CONTROLLER
+   ========================================================= */
+const notifier = (function initU070() {
+  const zone = $('u070Zone'), live = zone.querySelector('.u070-live');
+  const ICON = {
+    ok: '<svg viewBox="0 0 18 18"><path d="M4 9.4l3.2 3.2L14 5.6"/></svg>',
+    err: '<svg viewBox="0 0 18 18"><path d="M9 5v5M9 13h.01"/></svg>',
+    info: '<svg viewBox="0 0 18 18"><path d="M3.5 4.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>',
+    wait: '<i></i>'
+  };
+  const COLOR = {
+    ok: 'var(--ux-mint)',
+    err: 'var(--ux-danger)',
+    info: 'var(--ux-accent)',
+    wait: 'var(--ux-warn)'
+  };
+  let list = [], open = false, DUR = 4200, seq = 0;
+
+  function layout() {
+    let acc = 0;
+    list.forEach((item, i) => {
+      const el = item.el;
+      el.classList.toggle('back', !open && i > 0);
+      if (open) {
+        el.style.setProperty('--y', -acc + 'px');
+        el.style.setProperty('--s', 1);
+        el.style.setProperty('--o', 1);
+        acc += el.offsetHeight + 8;
+      } else {
+        el.style.setProperty('--y', -(i * 12) + 'px');
+        el.style.setProperty('--s', (1 - i * 0.06).toFixed(2));
+        el.style.setProperty('--o', i > 2 ? 0 : 1);
+      }
+      el.style.zIndex = 50 - i;
+      el.inert = !open && i > 0;
+    });
+  }
+
+  function remove(item, dir) {
+    const i = list.indexOf(item);
+    if (i < 0) return;
+    list.splice(i, 1);
+    item.el.classList.add('leave');
+    if (dir) {
+      item.el.style.setProperty('--dir', dir);
+      item.el.classList.add('side');
+    }
+    setTimeout(() => { item.el.remove(); }, 450);
+    layout();
+  }
+
+  function push(k, title, subtitle = '', ms = DUR) {
+    const el = document.createElement('div');
+    el.className = 'u070-t enter';
+    el.style.setProperty('--c', COLOR[k] || COLOR.info);
+    el.setAttribute('role', k === 'err' ? 'alert' : 'status');
+    el.innerHTML =
+      '<span class="u070-ic" aria-hidden="true">' + (ICON[k] || ICON.info) + '</span>' +
+      '<span class="u070-tx"><b></b><small></small></span>' +
+      '<button class="u070-x" type="button" aria-label="Dismiss"><svg viewBox="0 0 14 14"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg></button>' +
+      '<span class="u070-bar" aria-hidden="true"></span>';
+    el.querySelector('b').textContent = title;
+    el.querySelector('small').textContent = subtitle;
+
+    const item = { el, left: k === 'wait' ? Infinity : ms, dur: ms, id: ++seq, k };
+    zone.appendChild(el);
+    list.unshift(item);
+    while (list.length > 5) {
+      const oldest = list.pop();
+      oldest.el.remove();
+    }
+    void el.offsetWidth;
+    el.classList.remove('enter');
+    layout();
+    live.textContent = title + (subtitle ? ' — ' + subtitle : '');
+
+    el.querySelector('.u070-x').addEventListener('click', () => remove(item));
+
+    let sx = 0, dx = 0, down = false;
+    el.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      down = true; sx = e.clientX; dx = 0;
+      try { el.setPointerCapture(e.pointerId); } catch (er) {}
+      el.classList.add('drag');
+    });
+    el.addEventListener('pointermove', e => {
+      if (!down) return;
+      dx = e.clientX - sx;
+      el.style.setProperty('--dx', dx + 'px');
+      el.style.setProperty('--o', Math.max(0.2, 1 - Math.abs(dx) / 260));
+    });
+    const end = () => {
+      if (!down) return;
+      down = false; el.classList.remove('drag');
+      if (Math.abs(dx) > 90) remove(item, dx > 0 ? 1 : -1);
+      else { el.style.setProperty('--dx', '0px'); layout(); }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    return item;
+  }
+
+  function resolve(item, k, title, subtitle = '', ms = DUR) {
+    if (!item || list.indexOf(item) < 0) return push(k, title, subtitle, ms);
+    const el = item.el;
+    el.style.setProperty('--c', COLOR[k] || COLOR.ok);
+    el.querySelector('.u070-ic').innerHTML = ICON[k] || ICON.ok;
+    el.querySelector('b').textContent = title;
+    el.querySelector('small').textContent = subtitle;
+    item.k = k;
+    item.dur = ms;
+    item.left = ms;
+    live.textContent = title + (subtitle ? ' — ' + subtitle : '');
+    return item;
+  }
+
+  let last = performance.now();
+  (function loop(now) {
+    if (!zone.isConnected) return;
+    const dt = now - last; last = now;
+    if (!open) {
+      list.slice().forEach((item, i) => {
+        if (i > 0 || item.left === Infinity) return;
+        item.left -= dt;
+        item.el.style.setProperty('--left', Math.max(0, item.left / item.dur).toFixed(3));
+        if (item.left <= 0) remove(item);
+      });
+    }
+    requestAnimationFrame(loop);
+  })(last);
+
+  function setOpen(v) { if (open === v) return; open = v; layout(); }
+  zone.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && list.length > 1) setOpen(true); });
+  zone.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !zone.contains(document.activeElement)) setOpen(false); });
+  zone.addEventListener('focusin', () => { if (list.length > 1) setOpen(true); });
+  zone.addEventListener('focusout', e => { if (!zone.contains(e.relatedTarget)) setOpen(false); });
+  zone.addEventListener('click', e => { if (!e.target.closest('button') && list.length > 1) setOpen(!open); });
+
+  return { push, resolve };
+})();
+
+/* =========================================================
+   #448 GLOBE LANGUAGE SWITCHER CONTROLLER
+   ========================================================= */
+const langController = (function initU448() {
+  const root = $('langSwitcher');
+  const b = root.querySelector('.u448-b'), p = root.querySelector('.u448-p'), lb = root.querySelector('.u448-lb');
+  const g = root.querySelector('.u448-g'), w = root.querySelector('.u448-w'), live = root.querySelector('.u448-live');
+  const uid = 'u448' + Math.random().toString(36).slice(2, 7);
+  const cp = g.querySelector('.cp');
+  cp.id = uid + 'c';
+  g.querySelector('.clip').setAttribute('clip-path', 'url(#' + cp.id + ')');
+  p.id = uid + 'p';
+  b.setAttribute('aria-controls', p.id);
+
+  p.innerHTML = LANG_OPTIONS.map((opt, idx) =>
+    `<li class="u448-o" role="option" lang="${opt.code}" data-code="${opt.code}" style="--i:${idx}" id="${uid}o${idx}">` +
+    `<span>${opt.name}</span><em>${opt.short}</em>` +
+    `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg></li>`
+  ).join('');
+
+  const os = [].slice.call(root.querySelectorAll('.u448-o'));
+  let cur = 0, act = 0;
+
+  function fit() {
+    const s = lb.querySelector('span:not(.is-out)');
+    if (s) lb.style.width = s.offsetWidth + 'px';
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  function setAct(k) {
+    act = (k + os.length) % os.length;
+    os.forEach((o, n) => o.classList.toggle('is-act', n === act));
+    p.setAttribute('aria-activedescendant', os[act].id);
+    os[act].scrollIntoView({ block: 'nearest' });
+  }
+  function open() {
+    root.classList.add('is-open');
+    b.setAttribute('aria-expanded', 'true');
+    setAct(cur);
+    p.focus({ preventScroll: true });
+  }
+  function close(back) {
+    root.classList.remove('is-open');
+    b.setAttribute('aria-expanded', 'false');
+    os.forEach(o => o.classList.remove('is-act'));
+    if (back) b.focus({ preventScroll: true });
+  }
+  function selectIndex(k, silent = false) {
+    cur = k;
+    os.forEach((o, n) => o.setAttribute('aria-selected', String(n === k)));
+    const opt = LANG_OPTIONS[k];
+    lb.querySelectorAll('.is-out').forEach(s => s.remove());
+    const old = lb.querySelector('span');
+    const s = document.createElement('span');
+    s.textContent = opt.name;
+    s.lang = opt.code;
+    if (!silent) {
+      s.className = 'is-in';
+      old.classList.add('is-out');
+      lb.appendChild(s);
+      setTimeout(() => { if (old.isConnected) old.remove(); }, 420);
+      g.classList.remove('is-spin');
+      void g.offsetWidth;
+      g.classList.add('is-spin');
+    } else {
+      lb.innerHTML = '';
+      lb.appendChild(s);
+    }
+    fit();
+    live.textContent = 'Language: ' + opt.name;
+    applyLanguage(opt.code);
+    if (!silent) notifier.push('info', t('toastLangTitle'), opt.name, 2600);
+  }
+  function pick(k) {
+    close(true);
+    if (k === cur) return;
+    selectIndex(k, false);
+  }
+
+  b.addEventListener('click', () => root.classList.contains('is-open') ? close() : open());
+  b.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
+  });
+  os.forEach((o, k) => {
+    o.addEventListener('click', () => pick(k));
+    o.addEventListener('pointerenter', () => { if (root.classList.contains('is-open')) setAct(k); });
+  });
+  p.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setAct(act + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(act - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); setAct(0); }
+    else if (e.key === 'End') { e.preventDefault(); setAct(os.length - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(act); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+    else if (e.key === 'Tab') close();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (root.classList.contains('is-open') && !w.contains(e.target)) close();
+  }, true);
+
+  return {
+    setCode(code) {
+      const idx = LANG_OPTIONS.findIndex(o => o.code === code);
+      selectIndex(idx >= 0 ? idx : 0, true);
+    }
+  };
+})();
+
+/* =========================================================
+   #462 SLIDE-TO-CONFIRM REMINDER CONTROLLER
+   ========================================================= */
+const swipeController = (function initU462() {
+  const root = $('createSwipe');
+  const tr = root.querySelector('.u462-tr'), th = root.querySelector('.u462-th'), live = root.querySelector('.u462-live');
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TH = 52, PAD = 4, DONE_W = 186;
+  let x = 0, v = 0, target = 0, raf = 0, drag = null, done = false, enabled = false, tBack = 0, tIdle = 0;
+
+  function getMax() {
+    const w = tr.offsetWidth || 280;
+    return Math.max(60, w - TH - PAD * 2);
+  }
+  function paint(xr) {
+    const MAX = getMax();
+    const px = Math.max(0, Math.min(MAX, xr)), q = Math.min(0.16, Math.max(0, -xr) / 36);
+    const p = px / MAX;
+    root.style.setProperty('--u462-x', px.toFixed(2) + 'px');
+    root.style.setProperty('--u462-p', p.toFixed(3));
+    th.style.setProperty('--u462-qx', (1 - q).toFixed(3));
+    th.style.setProperty('--u462-qy', (1 + q * 0.5).toFixed(3));
+    th.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+  }
+  function frame() {
+    raf = 0;
+    if (!root.isConnected) return;
+    const MAX = getMax();
+    for (let i = 0; i < 4; i++) {
+      const a = 260 * (target - x) - 15 * v;
+      v += a / 240;
+      x += v / 240;
+    }
+    paint(x);
+    if (target >= MAX && !drag && !done && x >= MAX - 0.5) { finish(); return; }
+    if (Math.abs(target - x) < 0.05 && Math.abs(v) < 0.05) { x = target; v = 0; paint(x); onRest(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function go(tVal) {
+    target = tVal;
+    if (rm) { x = tVal; v = 0; paint(x); onRest(); return; }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function onRest() { if (target >= getMax() && !done && !drag) finish(); }
+  function finish() {
+    done = true;
+    cancelAnimationFrame(raf); raf = 0;
+    root.classList.remove('is-run');
+    root.classList.add('is-done');
+    x = DONE_W - TH - PAD * 2;
+    paint(x);
+    th.setAttribute('aria-valuetext', 'done');
+    live.textContent = t('swipeDone');
+    downloadCalendarICS();
+    triggerResultWave();
+    resultCard.classList.add('is-done');
+    appContainer.classList.add('is-done');
+    clearTimeout(tBack);
+    tBack = setTimeout(reset, rm ? 1600 : 2800);
+  }
+  function reset() {
+    if (!root.isConnected) return;
+    done = false;
+    root.classList.remove('is-done');
+    root.classList.add('is-back');
+    x = 0; v = 0; target = 0;
+    paint(0);
+    th.removeAttribute('aria-valuetext');
+    live.textContent = '';
+    setTimeout(() => { if (root.isConnected) root.classList.remove('is-back'); }, rm ? 0 : 700);
+  }
+
+  th.addEventListener('pointerdown', e => {
+    if (!enabled || e.button !== 0 || done) return;
+    const r = root.getBoundingClientRect();
+    drag = { x0: e.clientX, b: x, k: root.offsetWidth / (r.width || 1), lx: e.clientX, lt: performance.now(), vel: 0 };
+    cancelAnimationFrame(raf); raf = 0; v = 0;
+    root.classList.add('is-run');
+    clearTimeout(tIdle);
+    try { th.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  th.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const MAX = getMax();
+    const now = performance.now(), dt = Math.max(1, now - drag.lt);
+    drag.vel = drag.vel * 0.6 + ((e.clientX - drag.lx) * drag.k / dt) * 0.4;
+    drag.lx = e.clientX; drag.lt = now;
+    const raw = drag.b + (e.clientX - drag.x0) * drag.k;
+    x = raw < 0 ? raw * 0.25 : raw > MAX ? MAX + (raw - MAX) * 0.15 : raw;
+    paint(x);
+    if (raw >= MAX) { drag = null; target = x; go(MAX); }
+  });
+  function up() {
+    if (!drag) return;
+    const MAX = getMax();
+    const fling = drag.vel * 160;
+    drag = null;
+    root.classList.remove('is-run');
+    if (x + fling >= MAX * 0.9) go(MAX); else go(0);
+  }
+  th.addEventListener('pointerup', up);
+  th.addEventListener('pointercancel', up);
+  th.addEventListener('keydown', e => {
+    if (!enabled || done) return;
+    const MAX = getMax();
+    const k = e.key, step = MAX / 4;
+    if (k === 'Enter' || k === ' ' || k === 'End') { e.preventDefault(); go(MAX); return; }
+    if (k === 'ArrowRight' || k === 'ArrowUp') { e.preventDefault(); go(Math.min(MAX, target + step)); }
+    else if (k === 'ArrowLeft' || k === 'ArrowDown' || k === 'Home') { e.preventDefault(); go(k === 'Home' ? 0 : Math.max(0, target - step)); }
+    else return;
+    clearTimeout(tIdle);
+    tIdle = setTimeout(() => { if (root.isConnected && !done && target < getMax()) go(0); }, 1600);
+  });
+  window.addEventListener('resize', () => { if (!done && !drag) paint(0); });
+  paint(0);
+
+  return {
+    setEnabled(val) {
+      enabled = Boolean(val);
+      root.classList.toggle('is-disabled', !enabled);
+      th.setAttribute('aria-disabled', String(!enabled));
+      th.tabIndex = enabled ? 0 : -1;
+      if (!enabled && !done) { x = 0; v = 0; target = 0; paint(0); }
+    },
+    setLabels(promptTxt, doneTxt) {
+      $('swipePromptLabel').textContent = promptTxt;
+      $('swipeDoneLabel').textContent = doneTxt;
+      th.setAttribute('aria-label', promptTxt);
+    },
+    resetImmediate() {
+      clearTimeout(tBack);
+      clearTimeout(tIdle);
+      cancelAnimationFrame(raf); raf = 0; drag = null;
+      done = false;
+      root.classList.remove('is-done', 'is-run', 'is-back');
+      x = 0; v = 0; target = 0;
+      paint(0);
+      th.removeAttribute('aria-valuetext');
+    }
+  };
+})();
+
+/* =========================================================
+   #032 FILE ROW & PROGRESS HELPERS
+   ========================================================= */
+const FILE_COLOR = {
+  pdf: '#E5484D',
+  docx: '#3D8BFF',
+  doc: '#3D8BFF',
+  xlsx: '#22A06B',
+  xls: '#22A06B',
+  csv: '#119C72',
+  txt: '#8B6CFF'
+};
+
+function formatFileSize(b) {
+  return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+}
+
+function createU032Row(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const li = document.createElement('li');
+  li.className = 'u032-row';
+  li.innerHTML =
+    '<span class="u032-ic" style="--c:' + (FILE_COLOR[ext] || '#8E8A97') + '" aria-hidden="true">' + (ext.slice(0, 4).toUpperCase() || 'FILE') + '</span>' +
+    '<span class="u032-meta"><b></b><small></small></span>' +
+    '<span class="u032-st"><span class="u032-spin" aria-hidden="true"></span></span>' +
+    '<span class="u032-bar" aria-hidden="true"></span>';
+  li.querySelector('b').textContent = file.name;
+  li.querySelector('small').textContent = formatFileSize(file.size) + ' · ' + t('fileLoading');
+  li.style.setProperty('--p', '0.18');
+  u032List.innerHTML = '';
+  u032List.appendChild(li);
+  return li;
+}
+
+function setU032Progress(li, ratio, label) {
+  if (!li || !li.isConnected) return;
+  li.style.setProperty('--p', Math.max(0, Math.min(1, ratio)).toFixed(3));
+  const sm = li.querySelector('small');
+  if (sm && label) sm.textContent = label;
+}
+
+function finishU032Row(li, file, ok, errMsg = '') {
+  if (!li || !li.isConnected) return;
+  const sm = li.querySelector('small');
+  const st = li.querySelector('.u032-st');
+  if (ok) {
+    li.style.setProperty('--p', '1');
+    li.classList.add('done');
+    if (sm) sm.textContent = formatFileSize(file.size) + ' · ' + t('fileDoneStatus');
+    if (st) st.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.4"/></svg>';
+  } else {
+    li.style.setProperty('--p', '0.62');
+    li.classList.add('fail');
+    if (sm) sm.textContent = errMsg || t('fileFailStatus');
+    if (st) {
+      st.outerHTML = `<button class="u032-retry" type="button">${escapeHTML(t('fileRetry'))}</button>`;
+      const retryBtn = li.querySelector('.u032-retry');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => handleFile(file));
+      }
+    }
+  }
+}
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  currentData.lang = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+      if (key === 'infoBox') el.innerHTML = t(key);
+      else el.textContent = t(key);
+    }
+  });
+
+  manualTitle.placeholder = t('manualTitlePlaceholder');
+  swipeController.setLabels(t('swipePrompt'), t('swipeDone'));
+  renderU211Notes();
+
+  if (currentMode === 'manual') {
+    updateManualEvent(true);
+  } else if (currentData.event && currentData.eventData) {
+    renderResult(currentData.eventData, true);
+  } else if (currentData.text) {
+    const data = extractDates(currentData.text, lang);
+    renderResult(data);
+  } else {
+    previewBox.innerHTML = `<em style="color:var(--ux-ink-3)">${t('previewEmpty')}</em>`;
+    resultList.innerHTML = `<div class="empty-text">${t('resultEmpty')}</div>`;
+  }
+
+  localStorage.setItem('app_lang', lang);
+}
+
+/* =========================================================
+   3. CHẾ ĐỘ ĐỘC LẬP: TẢI FILE HOẶC TẠO NHANH KHÔNG FILE
+   ========================================================= */
+function resetSharedState() {
+  currentData = { text: '', event: null, eventData: null, lang: currentLang, hasFile: false, customTitle: '' };
+  u032List.innerHTML = '';
+  previewBox.innerHTML = `<em style="color:var(--ux-ink-3)">${t('previewEmpty')}</em>`;
+  manualTitle.value = '';
+  manualStart.value = '';
+  manualEnd.value = '';
+  manualHint.textContent = t('manualHint');
+  manualHint.classList.remove('is-err');
+  resultList.innerHTML = `<div class="empty-text">${t('resultEmpty')}</div>`;
+  resultCard.classList.remove('is-done');
+  appContainer.classList.remove('is-done');
+  swipeController.resetImmediate();
+  swipeController.setEnabled(false);
+}
+
+function setMode(mode, notifyUser = true) {
+  if (currentMode === mode) return;
+  currentMode = mode;
+  resetSharedState();
+
+  const isUpload = mode === 'upload';
+  modeUploadBtn.setAttribute('aria-selected', String(isUpload));
+  modeManualBtn.setAttribute('aria-selected', String(!isUpload));
+  uploadPanel.hidden = !isUpload;
+  manualPanel.hidden = isUpload;
+
+  if (notifyUser) {
+    if (isUpload) notifier.push('info', t('toastModeUploadTitle'), t('toastModeUploadSub'), 2600);
+    else notifier.push('info', t('toastModeManualTitle'), t('toastModeManualSub'), 2600);
+  }
+}
+
+function parseLocalDateInput(val) {
+  if (!val) return null;
+  const parts = val.split('-');
+  if (parts.length !== 3) return null;
+  const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function updateManualEvent(isLangChange = false) {
+  if (currentMode !== 'manual') return;
+  const titleVal = manualTitle.value.trim();
+  const sDate = parseLocalDateInput(manualStart.value);
+  const eDate = parseLocalDateInput(manualEnd.value);
+
+  manualHint.textContent = t('manualHint');
+  manualHint.classList.remove('is-err');
+  resultCard.classList.remove('is-done');
+  appContainer.classList.remove('is-done');
+
+  if (sDate && eDate && eDate < sDate) {
+    manualHint.textContent = t('manualDateError');
+    manualHint.classList.add('is-err');
+    resultList.innerHTML = `<div class="empty-text" style="color:var(--ux-danger)">${escapeHTML(t('manualDateError'))}</div>`;
+    currentData.event = null;
+    swipeController.setEnabled(false);
+    return;
+  }
+
+  if (!sDate && !eDate) {
+    resultList.innerHTML = `<div class="empty-text">${t('resultEmpty')}</div>`;
+    currentData.event = null;
+    swipeController.setEnabled(false);
+    return;
+  }
+
+  const startObj = sDate ? { date: sDate, type: 'start', keyword: '' } : null;
+  const endObj = eDate ? { date: eDate, type: 'end', keyword: '' } : null;
+  currentData.customTitle = titleVal;
+
+  renderResult({
+    allEvents: [startObj, endObj].filter(Boolean),
+    start: startObj,
+    end: endObj,
+    customTitle: titleVal
+  }, isLangChange);
+}
+
+/* =========================================================
+   4. XỬ LÝ DỮ LIỆU FILE & TRÍCH XUẤT NGÀY
+   ========================================================= */
+async function readFile(file, onProgress) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'pdf') {
+    const buf = await file.arrayBuffer();
+    if (onProgress) onProgress(0.35);
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let text = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map(it => it.str).join(' ') + '\n';
+      if (onProgress) onProgress(0.35 + 0.55 * (i / Math.max(1, pdf.numPages)));
+    }
+    return text;
+  }
+  if (ext === 'docx') {
+    const buf = await file.arrayBuffer();
+    if (onProgress) onProgress(0.55);
+    const res = await mammoth.extractRawText({ arrayBuffer: buf });
+    if (onProgress) onProgress(0.9);
+    return res.value;
+  }
+  if (['xlsx', 'xls', 'csv'].includes(ext)) {
+    const buf = await file.arrayBuffer();
+    if (onProgress) onProgress(0.55);
+    const wb = XLSX.read(buf, { type: 'array' });
+    let text = '';
+    wb.SheetNames.forEach(sheet => {
+      text += XLSX.utils.sheet_to_csv(wb.Sheets[sheet], { FS: ' | ' }) + '\n';
+    });
+    if (onProgress) onProgress(0.9);
+    return text;
+  }
+  const txt = await file.text();
+  if (onProgress) onProgress(0.9);
+  return txt;
+}
+
+const RE_DMY_TEXT_VI = /ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})/gi;
+const RE_DMY_SLASH = /(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/g;
+const RE_YMD_SLASH = /(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/g;
+
+function parseDate(d, m, y) {
+  const dt = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function fmtVN(dt) {
+  return `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()}`;
+}
+
+function getDaysLeft(date) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(date); target.setHours(0,0,0,0);
+  return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+}
+
+const KEYWORDS = {
+  vi: { start: ['từ ngày', 'bắt đầu', 'khởi tranh', 'khai mạc', 'khởi động', 'phát động', 'từ nay đến'], end: ['đến hết ngày', 'tới hết ngày', 'hạn cuối', 'hạn chót', 'deadline', 'hết hạn', 'kết thúc', 'chốt'], other: ['diễn ra', 'tổ chức', 'ngày ban hành'] },
+  en: { start: ['start', 'begin', 'from', 'opening', 'commence'], end: ['end', 'deadline', 'due', 'until', 'closing', 'expire', 'by'], other: ['on', 'date', 'held'] },
+  zh: { start: ['开始', '从', '启动', '开幕'], end: ['结束', '截止', '至', '到', '最后期限'], other: ['日期', '举办'] },
+  ja: { start: ['開始', 'から', 'スタート', '開幕'], end: ['終了', '締め切り', 'まで', '期限'], other: ['日付', '開催'] },
+  ko: { start: ['시작', '부터', '개막'], end: ['종료', '마감', '까지', '기한'], other: ['날짜', '개최'] },
+  fr: { start: ['début', 'à partir de', 'commence'], end: ['fin', 'jusqu\'au', 'date limite', 'clôture'], other: ['date', 'organisé'] },
+  de: { start: ['start', 'beginn', 'ab'], end: ['ende', 'frist', 'bis', 'schluss'], other: ['datum', 'organisiert'] },
+  es: { start: ['inicio', 'desde', 'comienza'], end: ['fin', 'hasta', 'fecha límite', 'cierre'], other: ['fecha', 'organizado'] },
+  pt: { start: ['início', 'desde', 'começa'], end: ['fim', 'até', 'prazo', 'encerramento'], other: ['data', 'organizado'] },
+  ru: { start: ['начало', 'с', 'старт'], end: ['конец', 'до', 'срок', 'дедлайн'], other: ['дата', 'организован'] },
+  ar: { start: ['بداية', 'من', 'افتتاح'], end: ['نهاية', 'حتى', 'موعد نهائي', 'إغلاق'], other: ['تاريخ', 'منظم'] },
+  it: { start: ['inizio', 'da', 'inizia'], end: ['fine', 'fino al', 'scadenza', 'chiusura'], other: ['data', 'organizzato'] }
+};
+
+function extractDates(rawText, lang = 'vi') {
+  const text = rawText.replace(/\s+/g, ' ').trim();
+  let matches = [];
+  const collect = (regex, builder) => {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      const dt = builder(m);
+      if (dt) matches.push({ date: dt, index: m.index, raw: m[0] });
+    }
+  };
+
+  collect(RE_DMY_TEXT_VI, m => parseDate(m[1], m[2], m[3]));
+  collect(RE_DMY_SLASH, m => parseDate(m[1], m[2], m[3]));
+  if (['zh', 'ja', 'ko'].includes(lang)) collect(RE_YMD_SLASH, m => parseDate(m[3], m[2], m[1]));
+
+  const uniq = [];
+  const seen = new Set();
+  for (const item of matches) {
+    const key = item.date.toISOString() + '|' + item.index;
+    if (!seen.has(key)) { seen.add(key); uniq.push(item); }
+  }
+  uniq.sort((a, b) => a.index - b.index);
+
+  const kw = KEYWORDS[lang] || KEYWORDS['vi'];
+
+  const events = uniq.map(item => {
+    const ctxBefore = text.slice(Math.max(0, item.index - 80), item.index).toLowerCase();
+    const ctxAfter = text.slice(item.index, item.index + 50).toLowerCase();
+    const fullCtx = ctxBefore + ' ' + ctxAfter;
+
+    let type = 'other';
+    let matchedKeyword = '';
+
+    if (kw.end.some(k => fullCtx.includes(k.toLowerCase()))) {
+      type = 'end';
+      matchedKeyword = kw.end.find(k => fullCtx.includes(k.toLowerCase()));
+    } else if (kw.start.some(k => fullCtx.includes(k.toLowerCase()))) {
+      type = 'start';
+      matchedKeyword = kw.start.find(k => fullCtx.includes(k.toLowerCase()));
+    }
+
+    return {
+      date: item.date,
+      type,
+      keyword: matchedKeyword,
+      context: text.slice(Math.max(0, item.index - 30), item.index + 30).trim() + '...'
+    };
+  });
+
+  const starts = events.filter(e => e.type === 'start').sort((a,b) => a.date - b.date);
+  const ends = events.filter(e => e.type === 'end').sort((a,b) => b.date - a.date);
+
+  let finalStart = starts.length > 0 ? starts[0] : null;
+  let finalEnd = ends.length > 0 ? ends[0] : null;
+
+  if (!finalStart || !finalEnd) {
+    const others = events.filter(e => e.type === 'other').sort((a,b) => a.date - b.date);
+    if (others.length > 0) {
+      if (!finalStart) finalStart = others[0];
+      if (!finalEnd) finalEnd = others[others.length - 1];
+    }
+  }
+
+  const allDates = [...events].sort((a,b) => a.date - b.date);
+  if (!finalStart && allDates.length > 0) finalStart = allDates[0];
+  if (!finalEnd && allDates.length > 0) finalEnd = allDates[allDates.length - 1];
+
+  return { allEvents: events, start: finalStart, end: finalEnd };
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderResult(data, isLangChange = false) {
+  const { start, end, allEvents, customTitle } = data;
+  currentData.eventData = data;
+
+  if (!start && !end) {
+    resultList.innerHTML = `<div class="empty-text">${t('resultEmpty')}</div>`;
+    swipeController.setEnabled(false);
+    currentData.event = null;
+    return false;
+  }
+
+  let html = '';
+  let staggerIndex = 0;
+
+  if (currentMode === 'manual') {
+    const shownTitle = (customTitle || '').trim() || t('manualDefaultName');
+    html += `
+      <div class="date-item title-card" style="--stagger:${staggerIndex++}">
+        <div class="date-header-row">
+          <span class="date-label">${t('manualSummaryName')}</span>
+        </div>
+        <span class="date-value">${escapeHTML(shownTitle)}</span>
+      </div>
+    `;
+  }
+
+  if (start) {
+    const days = getDaysLeft(start.date);
+    const badgeClass = days > 0 ? 'ok' : '';
+    let badgeText = days > 0 ? t('daysLeft', {n: days}) : (days === 0 ? t('dayToday') : t('dayPast'));
+    html += `
+      <div class="date-item start" style="--stagger:${staggerIndex++}">
+        <div class="date-header-row">
+          <span class="date-label">${t('dateStartLabel')}</span>
+          <span class="badge-countdown ${badgeClass}">${badgeText}</span>
+        </div>
+        <span class="date-value">${fmtVN(start.date)}</span>
+        ${start.keyword ? `<span class="date-note">${t('keywordPrefix')} "${escapeHTML(start.keyword)}"</span>` : ''}
+      </div>
+    `;
+  }
+
+  if (end) {
+    const days = getDaysLeft(end.date);
+    const badgeClass = days >= 3 ? 'ok' : '';
+    let badgeText = days > 0 ? t('daysLeft', {n: days}) : (days === 0 ? t('dayToday') : t('dayPast'));
+    html += `
+      <div class="date-item end" style="--stagger:${staggerIndex++}">
+        <div class="date-header-row">
+          <span class="date-label">${t('dateEndLabel')}</span>
+          <span class="badge-countdown ${badgeClass}">${badgeText}</span>
+        </div>
+        <span class="date-value">${fmtVN(end.date)}</span>
+        ${end.keyword ? `<span class="date-note">${t('keywordPrefix')} "${escapeHTML(end.keyword)}"</span>` : ''}
+        <span class="date-note" style="color:var(--ux-danger);margin-top:2px">${t('deadlineNote')}</span>
+      </div>
+    `;
+  }
+
+  const otherDates = allEvents.filter(e => e !== start && e !== end);
+  if (otherDates.length > 0) {
+    html += `<div style="font-size:11.5px;font-weight:750;color:var(--ux-ink-2);margin:4px 0 0;">${t('otherDatesTitle')}</div>`;
+    otherDates.forEach(e => {
+      html += `
+        <div class="date-item other" style="--stagger:${staggerIndex++}">
+          <span class="date-label">🟡 ${fmtVN(e.date)}</span>
+          <span class="date-context">${escapeHTML(e.context)}</span>
+        </div>
+      `;
+    });
+  }
+
+  resultList.innerHTML = html;
+
+  const finalStartDate = start ? start.date : (end ? end.date : new Date());
+  const finalEndDate = end ? end.date : (start ? start.date : new Date());
+
+  currentData.event = {
+    start: finalStartDate,
+    end: finalEndDate,
+    title: currentMode === 'manual' ? ((customTitle || '').trim() || t('manualDefaultName')) : ''
+  };
+  swipeController.setEnabled(true);
+  return true;
+}
+
+/* =========================================================
+   5. SỰ KIỆN
+   ========================================================= */
+async function handleFile(file) {
+  if (!file) return;
+  if (currentMode !== 'upload') setMode('upload', false);
+
+  const row = createU032Row(file);
+
+  if (file.size > 20 * 1024 * 1024) {
+    finishU032Row(row, file, false, t('toastFileTooLargeSub'));
+    notifier.push('err', t('toastFileTooLargeTitle'), t('toastFileTooLargeSub'));
+    return;
+  }
+
+  currentData.hasFile = true;
+  dropZoneWrap.classList.add('is-load');
+  resultCard.classList.remove('is-done');
+  appContainer.classList.remove('is-done');
+  previewBox.innerHTML = `<em style="color:var(--ux-ink-3)">${t('fileLoading')}</em>`;
+  resultList.innerHTML = `<div class="empty-text is-loading"><span>${t('analyzing')}</span><span class="u211-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+  swipeController.setEnabled(false);
+
+  const waitNotif = notifier.push('wait', t('fileLoading'), file.name);
+
+  try {
+    const text = await readFile(file, pct => {
+      setU032Progress(row, pct, formatFileSize(file.size * pct) + ' / ' + formatFileSize(file.size) + ' · ' + Math.round(pct * 100) + '%');
+    });
+    currentData.text = text;
+
+    const showText = text.length > 2000 ? text.slice(0, 2000) + '\n\n… (còn nữa)' : text;
+    previewBox.textContent = showText || t('fileEmpty');
+
+    const data = extractDates(text, currentLang);
+    const found = renderResult(data);
+    finishU032Row(row, file, true);
+
+    if (found) {
+      triggerResultWave();
+      notifier.resolve(waitNotif, 'ok', t('toastReadSuccessTitle'), t('toastReadSuccessSub', { n: data.allEvents.length }));
+    } else {
+      notifier.resolve(waitNotif, 'err', t('toastReadFailTitle'), t('toastReadFailSub'));
+    }
+  } catch (err) {
+    console.error(err);
+    finishU032Row(row, file, false, err.message);
+    notifier.resolve(waitNotif, 'err', t('toastErrorTitle'), err.message);
+    previewBox.textContent = t('errorLabel') + err.message;
+  } finally {
+    dropZoneWrap.classList.remove('is-load');
+  }
+}
+
+modeUploadBtn.addEventListener('click', () => setMode('upload', true));
+modeManualBtn.addEventListener('click', () => setMode('manual', true));
+
+manualTitle.addEventListener('input', () => updateManualEvent(false));
+manualStart.addEventListener('change', () => updateManualEvent(false));
+manualEnd.addEventListener('change', () => updateManualEvent(false));
+
+dropZone.addEventListener('click', () => fileInput.click());
+let dragDepth = 0;
+dropZone.addEventListener('dragenter', e => {
+  e.preventDefault();
+  dragDepth++;
+  dropZoneWrap.classList.add('over');
+  u032Root.classList.add('is-over');
+});
+dropZone.addEventListener('dragover', e => { e.preventDefault(); });
+dropZone.addEventListener('dragleave', () => {
+  if (--dragDepth <= 0) {
+    dragDepth = 0;
+    dropZoneWrap.classList.remove('over');
+    u032Root.classList.remove('is-over');
+  }
+});
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dragDepth = 0;
+  dropZoneWrap.classList.remove('over');
+  u032Root.classList.remove('is-over');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+  fileInput.value = '';
+});
+
+themeToggle.addEventListener('click', () => {
+  const nextDark = themeToggle.getAttribute('aria-checked') !== 'true';
+  applyTheme(nextDark ? 'dark' : 'light');
+  notifier.push('info', nextDark ? t('toastThemeDarkTitle') : t('toastThemeLightTitle'), '', 2400);
+});
+
+clearBtn.addEventListener('click', () => {
+  resetSharedState();
+  notifier.push('ok', t('toastClearedTitle'), t('toastClearedSub'), 2600);
+});
+
+function buildICS(event) {
+  const { start, end, title } = event;
+  const dtStart = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 8, 0, 0);
+  const dtEnd   = new Date(end.getFullYear(),   end.getMonth(),   end.getDate(),   23, 59, 0);
+  const toICSDate = d => d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + 'T' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + '00';
+  const uid = 'event-' + Date.now() + '@webapp.local';
+  const stamp = toICSDate(new Date()).replace(/[-:]/g, '');
+  const totalDays = Math.max(1, Math.floor((dtEnd - dtStart) / 86400000) + 1);
+  const cleanTitle = (title || t('appTitle')).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}➔]/gu, '').trim();
+
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//WebReader//Event Reminder//' + currentLang.toUpperCase(),
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${toICSDate(dtStart)}`,
+    `DTEND:${toICSDate(dtEnd)}`,
+    `SUMMARY:📌 ${cleanTitle}`,
+    'DESCRIPTION:Automatic Reminder.',
+    'STATUS:CONFIRMED',
+    'BEGIN:VALARM',
+    'TRIGGER;RELATED=START:PT0M',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:🔔 ${t('dayToday')}`,
+    `DURATION:P${totalDays}D`,
+    `REPEAT:${Math.max(0, totalDays - 1)}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+}
+
+function downloadCalendarICS() {
+  if (!currentData.event) return;
+  const ics = buildICS(currentData.event);
+  const name = `reminder-${fmtVN(currentData.event.start).replace(/\//g,'-')}-to-${fmtVN(currentData.event.end).replace(/\//g,'-')}.ics`;
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+
+  notifier.push('ok', t('toastIcsTitle'), t('toastIcsSub'), 4200);
+}
+
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+/* =========================================================
+   6. CHẠY KHỞI TẠO
+   ========================================================= */
+(function init() {
+  const savedTheme = localStorage.getItem('app_theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+  const savedLang = localStorage.getItem('app_lang') || 'vi';
+  const finalLang = TRANSLATIONS[savedLang] ? savedLang : 'vi';
+
+  langController.setCode(finalLang);
+  trackVisit();
+})();
+</script>
+</body>
+</html>
