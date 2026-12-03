@@ -1145,19 +1145,14 @@ h1 {
 /* Result Toolbar & Date Cards */
 .result-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: var(--ux-surface-2);
-  box-shadow: inset 0 0 0 1px var(--ux-line);
-}
-.result-toolbar-top {
-  display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
 }
 .result-count-label {
   font-size: 12.5px;
@@ -1186,37 +1181,6 @@ h1 {
   box-shadow: inset 0 0 0 1px var(--ux-accent);
 }
 .btn-mini:active { transform: scale(.95); }
-.btn-download-all {
-  width: 100%;
-  height: 42px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--ux-grad);
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  box-shadow: 0 10px 22px -12px var(--ux-accent);
-  transition: transform .25s var(--ux-spring), opacity .2s, box-shadow .25s;
-}
-:root[data-theme="dark"] .btn-download-all { color: #0B0C12; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn-download-all { color: #0B0C12; }
-}
-.btn-download-all:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 26px -12px var(--ux-accent);
-}
-.btn-download-all:active:not(:disabled) { transform: scale(.98); }
-.btn-download-all:disabled {
-  opacity: .42;
-  cursor: not-allowed;
-  box-shadow: none;
-}
 
 .result-list {
   display: flex;
@@ -1760,14 +1724,11 @@ h1 {
       </div>
 
       <div class="result-toolbar" id="resultToolbar" hidden>
-        <div class="result-toolbar-top">
-          <span class="result-count-label" id="resultCountLabel"></span>
-          <div class="result-select-actions">
-            <button type="button" class="btn-mini" id="selectAllBtn" data-i18n="btnSelectAll"></button>
-            <button type="button" class="btn-mini" id="deselectAllBtn" data-i18n="btnDeselectAll"></button>
-          </div>
+        <span class="result-count-label" id="resultCountLabel"></span>
+        <div class="result-select-actions">
+          <button type="button" class="btn-mini" id="selectAllBtn" data-i18n="btnSelectAll"></button>
+          <button type="button" class="btn-mini" id="deselectAllBtn" data-i18n="btnDeselectAll"></button>
         </div>
-        <button type="button" class="btn-download-all" id="downloadSelectedBtn"></button>
       </div>
 
       <div class="result-list" id="resultList">
@@ -2562,8 +2523,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "Sự kiện 1 lần, đúng ngày",
     noteAnnounceNoRemind: "Sự kiện 1 lần, không lặp · không nhắc",
     btnDownloadOne: "⬇ Tải mốc này",
-    btnDownloadSelected: "⬇ Tải {n} mốc đã chọn (1 file .ics)",
-    btnDownloadZero: "Chọn ít nhất 1 mốc để tải",
+    swipePromptCount: "Vuốt để tạo {n} mốc",
+    swipeSelectOne: "Chọn ít nhất 1 mốc",
     btnSelectAll: "Chọn tất cả",
     btnDeselectAll: "Bỏ chọn",
     milestonesCount: "🔍 Mốc thời gian ({n})",
@@ -2585,8 +2546,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "One-time event on this day",
     noteAnnounceNoRemind: "One-time event, no repeat · no alarm",
     btnDownloadOne: "⬇ Download",
-    btnDownloadSelected: "⬇ Download {n} selected (1 .ics)",
-    btnDownloadZero: "Select at least 1 milestone",
+    swipePromptCount: "Slide to create {n}",
+    swipeSelectOne: "Select at least 1",
     btnSelectAll: "Select all",
     btnDeselectAll: "Deselect",
     milestonesCount: "🔍 Milestones ({n})",
@@ -2608,8 +2569,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "单次事件",
     noteAnnounceNoRemind: "单次事件，不重复 · 不提醒",
     btnDownloadOne: "⬇ 下载此节点",
-    btnDownloadSelected: "⬇ 下载已选 {n} 项 (1 个 .ics)",
-    btnDownloadZero: "请至少选择 1 个节点",
+    swipePromptCount: "滑动创建 {n} 项",
+    swipeSelectOne: "请至少选择 1 项",
     btnSelectAll: "全选",
     btnDeselectAll: "取消全选",
     milestonesCount: "🔍 时间节点 ({n})",
@@ -2631,8 +2592,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "1回限りのイベント",
     noteAnnounceNoRemind: "1回限り・繰り返し/通知なし",
     btnDownloadOne: "⬇ この予定を保存",
-    btnDownloadSelected: "⬇ 選択した {n} 件を保存 (1 .ics)",
-    btnDownloadZero: "1つ以上選択してください",
+    swipePromptCount: "スライドで {n} 件作成",
+    swipeSelectOne: "1件以上選択してください",
     btnSelectAll: "すべて選択",
     btnDeselectAll: "解除",
     milestonesCount: "🔍 日程 ({n})",
@@ -2654,8 +2615,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "1회성 일정",
     noteAnnounceNoRemind: "1회성 일정 · 반복/알림 없음",
     btnDownloadOne: "⬇ 이 일정 저장",
-    btnDownloadSelected: "⬇ 선택한 {n}개 저장 (1 .ics)",
-    btnDownloadZero: "최소 1개 이상 선택하세요",
+    swipePromptCount: "밀어서 {n}개 생성",
+    swipeSelectOne: "최소 1개 선택",
     btnSelectAll: "전체 선택",
     btnDeselectAll: "선택 해제",
     milestonesCount: "🔍 일정 ({n})",
@@ -2677,8 +2638,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "Événement unique",
     noteAnnounceNoRemind: "Événement unique · sans rappel",
     btnDownloadOne: "⬇ Télécharger",
-    btnDownloadSelected: "⬇ Télécharger {n} sélection(s) (.ics)",
-    btnDownloadZero: "Sélectionnez au moins 1 date",
+    swipePromptCount: "Glisser ({n} jalons)",
+    swipeSelectOne: "Sélectionnez au moins 1",
     btnSelectAll: "Tout cocher",
     btnDeselectAll: "Tout décocher",
     milestonesCount: "🔍 Jalons ({n})",
@@ -2700,8 +2661,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "Einmaliges Ereignis",
     noteAnnounceNoRemind: "Einmalig · keine Erinnerung",
     btnDownloadOne: "⬇ Herunterladen",
-    btnDownloadSelected: "⬇ {n} ausgewählte laden (1 .ics)",
-    btnDownloadZero: "Mindestens 1 Termin wählen",
+    swipePromptCount: "Ziehen ({n} Termine)",
+    swipeSelectOne: "Mindestens 1 wählen",
     btnSelectAll: "Alle wählen",
     btnDeselectAll: "Keine",
     milestonesCount: "🔍 Termine ({n})",
@@ -2723,8 +2684,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "Evento único",
     noteAnnounceNoRemind: "Evento único · sin recordatorio",
     btnDownloadOne: "⬇ Descargar",
-    btnDownloadSelected: "⬇ Descargar {n} seleccionados (.ics)",
-    btnDownloadZero: "Selecciona al menos 1 fecha",
+    swipePromptCount: "Desliza ({n} fechas)",
+    swipeSelectOne: "Elige al menos 1",
     btnSelectAll: "Seleccionar todo",
     btnDeselectAll: "Deseleccionar",
     milestonesCount: "🔍 Fechas ({n})",
@@ -2746,8 +2707,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "Evento único",
     noteAnnounceNoRemind: "Evento único · sem alarme",
     btnDownloadOne: "⬇ Baixar",
-    btnDownloadSelected: "⬇ Baixar {n} selecionados (.ics)",
-    btnDownloadZero: "Selecione ao menos 1 data",
+    swipePromptCount: "Deslize ({n} marcos)",
+    swipeSelectOne: "Selecione ao menos 1",
     btnSelectAll: "Selecionar tudo",
     btnDeselectAll: "Desmarcar",
     milestonesCount: "🔍 Marcos ({n})",
@@ -2769,8 +2730,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "Разовое событие",
     noteAnnounceNoRemind: "Разовое · без напоминания",
     btnDownloadOne: "⬇ Скачать",
-    btnDownloadSelected: "⬇ Скачать выбранные ({n}) (.ics)",
-    btnDownloadZero: "Выберите хотя бы 1 дату",
+    swipePromptCount: "Проведите ({n} дат)",
+    swipeSelectOne: "Выберите хотя бы 1",
     btnSelectAll: "Выбрать все",
     btnDeselectAll: "Снять все",
     milestonesCount: "🔍 События ({n})",
@@ -2792,8 +2753,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "حدث لمرة واحدة",
     noteAnnounceNoRemind: "حدث لمرة واحدة · بدون تنبيه",
     btnDownloadOne: "⬇ تنزيل",
-    btnDownloadSelected: "⬇ تنزيل المحدد ({n}) (.ics)",
-    btnDownloadZero: "اختر تاريخاً واحداً على الأقل",
+    swipePromptCount: "اسحب لإنشاء {n}",
+    swipeSelectOne: "اختر تاريخاً على الأقل",
     btnSelectAll: "تحديد الكل",
     btnDeselectAll: "إلغاء",
     milestonesCount: "🔍 التواريخ ({n})",
@@ -2815,8 +2776,8 @@ const EXTRA_TRANSLATIONS = {
     noteOnceOnly: "Evento singolo",
     noteAnnounceNoRemind: "Evento singolo · nessun avviso",
     btnDownloadOne: "⬇ Scarica",
-    btnDownloadSelected: "⬇ Scarica {n} selezionati (.ics)",
-    btnDownloadZero: "Seleziona almeno 1 data",
+    swipePromptCount: "Scorri ({n} date)",
+    swipeSelectOne: "Seleziona almeno 1",
     btnSelectAll: "Seleziona tutto",
     btnDeselectAll: "Deseleziona",
     milestonesCount: "🔍 Scadenze ({n})",
@@ -2862,7 +2823,7 @@ const manualTitle = $('manualTitle'), manualStart = $('manualStart'), manualEnd 
 const manualSubTitle = $('manualSubTitle'), manualSubDate = $('manualSubDate'), manualSubType = $('manualSubType'), addManualMilestoneBtn = $('addManualMilestoneBtn');
 const dropZoneWrap = $('dropZoneWrap'), u032Root = $('u032Root'), dropZone = $('dropZone'), fileInput = $('fileInput'), u032List = $('u032List');
 const previewBox = $('previewBox'), resultList = $('resultList');
-const resultToolbar = $('resultToolbar'), resultCountLabel = $('resultCountLabel'), selectAllBtn = $('selectAllBtn'), deselectAllBtn = $('deselectAllBtn'), downloadSelectedBtn = $('downloadSelectedBtn');
+const resultToolbar = $('resultToolbar'), resultCountLabel = $('resultCountLabel'), selectAllBtn = $('selectAllBtn'), deselectAllBtn = $('deselectAllBtn');
 const clearBtn = $('clearBtn'), themeToggle = $('themeToggle'), visitCounter = $('visitCounter'), u211Notes = $('u211Notes');
 
 let currentMode = 'upload'; // 'upload' | 'manual' (strictly mutually exclusive)
@@ -3870,22 +3831,39 @@ function getTypeNoteText(type) {
   return t('noteOnceOnly');
 }
 
+function isMultiEventMode() {
+  if (currentMode === 'manual') return currentData.manualExtras.length > 0;
+  return currentData.milestones.length > 1;
+}
+
 function syncSelectionSummary() {
   const total = currentData.milestones.length;
-  const selectedCount = currentData.milestones.filter(m => m.selected).length;
+  const multi = isMultiEventMode();
+  const selectedCount = multi
+    ? currentData.milestones.filter(m => m.selected).length
+    : total;
 
-  resultToolbar.hidden = total === 0;
+  resultToolbar.hidden = !multi || total === 0;
   if (total === 0) {
+    swipeController.setLabels(t('swipePrompt'), t('swipeDone'));
     swipeController.setEnabled(false);
     return;
   }
 
-  resultCountLabel.textContent = t('milestonesCount', { n: total });
-  downloadSelectedBtn.disabled = selectedCount === 0;
-  downloadSelectedBtn.textContent = selectedCount > 0
-    ? t('btnDownloadSelected', { n: selectedCount })
-    : t('btnDownloadZero');
-  swipeController.setEnabled(selectedCount > 0);
+  if (multi) {
+    resultCountLabel.textContent = t('milestonesCount', { n: total });
+  }
+
+  if (selectedCount === 0) {
+    swipeController.setLabels(t('swipeSelectOne'), t('swipeDone'));
+    swipeController.setEnabled(false);
+  } else if (multi && selectedCount > 1) {
+    swipeController.setLabels(t('swipePromptCount', { n: selectedCount }), t('swipeDone'));
+    swipeController.setEnabled(true);
+  } else {
+    swipeController.setLabels(t('swipePrompt'), t('swipeDone'));
+    swipeController.setEnabled(true);
+  }
 }
 
 function renderMilestones(animate = true) {
@@ -3893,10 +3871,12 @@ function renderMilestones(animate = true) {
   if (!list || list.length === 0) {
     resultToolbar.hidden = true;
     resultList.innerHTML = `<div class="empty-text">${t('resultEmpty')}</div>`;
+    swipeController.setLabels(t('swipePrompt'), t('swipeDone'));
     swipeController.setEnabled(false);
     return false;
   }
 
+  const multi = isMultiEventMode();
   const CHK_SVG = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.8 7.4l2.8 2.8L11.2 4.2"/></svg>';
   const types = [
     { val: 'start', key: 'typeStart' },
@@ -3906,7 +3886,21 @@ function renderMilestones(animate = true) {
   ];
 
   let html = '';
-  list.forEach((m, idx) => {
+  let staggerIdx = 0;
+
+  if (currentMode === 'manual' && !multi) {
+    const shownTitle = (currentData.customTitle || '').trim() || t('manualDefaultName');
+    html += `
+      <div class="date-item title-card" style="--stagger:${animate ? staggerIdx++ : 0}${animate ? '' : ';animation:none;opacity:1;transform:none'}">
+        <div class="date-header-row">
+          <span class="date-label">${escapeHTML(t('manualSummaryName'))}</span>
+        </div>
+        <span class="date-value">${escapeHTML(shownTitle)}</span>
+      </div>
+    `;
+  }
+
+  list.forEach(m => {
     const days = getDaysLeft(m.date);
     const badgeClass = m.type === 'start'
       ? (days > 0 ? 'ok' : '')
@@ -3921,28 +3915,42 @@ function renderMilestones(animate = true) {
       `<option value="${tp.val}"${m.type === tp.val ? ' selected' : ''}>${escapeHTML(t(tp.key))}</option>`
     ).join('');
 
+    const checkboxHtml = multi ? `
+      <label class="milestone-chk-wrap">
+        <input type="checkbox" class="milestone-chk" ${m.selected ? 'checked' : ''} aria-label="${escapeHTML(m.label)}">
+        <span class="milestone-chk-box">${CHK_SVG}</span>
+      </label>
+    ` : '';
+
+    const typeControlHtml = (currentMode === 'manual' && !multi)
+      ? `<span class="date-label">${escapeHTML(m.type === 'start' ? t('dateStartLabel') : t('dateEndLabel'))}</span>`
+      : `<select class="type-badge-select ${m.type}" aria-label="Category">${optionsHtml}</select>`;
+
+    const footerHtml = multi ? `
+      <div class="date-footer-row">
+        <button type="button" class="btn-dl-one">${escapeHTML(t('btnDownloadOne'))}</button>
+        ${m.source === 'manual-extra' ? `<button type="button" class="btn-remove-milestone" aria-label="Remove">✕</button>` : ''}
+      </div>
+    ` : '';
+
+    const showTitleLine = multi || currentMode === 'upload';
+
     html += `
-      <div class="date-item ${m.type}${m.selected ? '' : ' is-unchecked'}" data-id="${escapeHTML(m.id)}" style="--stagger:${animate ? idx : 0}${animate ? '' : ';animation:none;opacity:1;transform:none'}">
+      <div class="date-item ${m.type}${multi && !m.selected ? ' is-unchecked' : ''}" data-id="${escapeHTML(m.id)}" style="--stagger:${animate ? staggerIdx++ : 0}${animate ? '' : ';animation:none;opacity:1;transform:none'}">
         <div class="date-header-row">
           <div class="date-left-controls">
-            <label class="milestone-chk-wrap">
-              <input type="checkbox" class="milestone-chk" ${m.selected ? 'checked' : ''} aria-label="${escapeHTML(m.label)}">
-              <span class="milestone-chk-box">${CHK_SVG}</span>
-            </label>
-            <select class="type-badge-select ${m.type}" aria-label="Category">${optionsHtml}</select>
+            ${checkboxHtml}
+            ${typeControlHtml}
           </div>
           <span class="badge-countdown ${badgeClass}">${escapeHTML(badgeText)}</span>
         </div>
         <div class="date-main-row">
           <span class="date-value">${fmtVN(m.date)}</span>
-          <span class="date-title-text">${escapeHTML(m.label)}</span>
+          ${showTitleLine ? `<span class="date-title-text">${escapeHTML(m.label)}</span>` : ''}
         </div>
         <span class="date-note" style="${noteStyle}">${escapeHTML(noteText)}</span>
         ${m.keyword ? `<span class="date-note">${escapeHTML(t('keywordPrefix'))} "${escapeHTML(m.keyword)}"</span>` : ''}
-        <div class="date-footer-row">
-          <button type="button" class="btn-dl-one">${escapeHTML(t('btnDownloadOne'))}</button>
-          ${m.source === 'manual-extra' ? `<button type="button" class="btn-remove-milestone" aria-label="Remove">✕</button>` : ''}
-        </div>
+        ${footerHtml}
       </div>
     `;
   });
@@ -4006,8 +4014,6 @@ deselectAllBtn.addEventListener('click', () => {
   currentData.milestones.forEach(m => { m.selected = false; });
   renderMilestones(false);
 });
-
-downloadSelectedBtn.addEventListener('click', () => downloadCalendarICS(null));
 
 /* =========================================================
    5. SỰ KIỆN
@@ -4185,9 +4191,25 @@ function buildICS(milestones, docTitle = '') {
 }
 
 function downloadCalendarICS(singleMilestone = null) {
-  const targets = singleMilestone
-    ? [singleMilestone]
-    : currentData.milestones.filter(m => m.selected);
+  let targets;
+  if (singleMilestone) {
+    targets = [singleMilestone];
+  } else if (currentMode === 'manual' && !isMultiEventMode() && currentData.milestones.length > 0) {
+    const startItem = currentData.milestones.find(m => m.type === 'start') || currentData.milestones[0];
+    const endItem = currentData.milestones.find(m => m.type === 'end') || currentData.milestones[currentData.milestones.length - 1];
+    const title = (currentData.customTitle || '').trim() || t('manualDefaultName');
+    targets = [{
+      id: 'manual-single',
+      date: endItem.date,
+      type: 'end',
+      label: title,
+      context: `${fmtVN(startItem.date)} → ${fmtVN(endItem.date)}`
+    }];
+  } else {
+    targets = isMultiEventMode()
+      ? currentData.milestones.filter(m => m.selected)
+      : currentData.milestones;
+  }
 
   if (targets.length === 0) {
     notifier.push('err', t('toastNoSelection'), t('toastNoSelectionSub'), 3000);
