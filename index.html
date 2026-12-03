@@ -3571,7 +3571,36 @@ async function readFile(file, onProgress) {
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      text += content.items.map(it => it.str).join(' ') + '\n';
+      let pageText = '';
+      let lastY = null;
+      let lastEndX = null;
+      for (const it of content.items) {
+        const str = it.str || '';
+        if (!str) {
+          if (it.hasEOL) { pageText += '\n'; lastY = null; lastEndX = null; }
+          continue;
+        }
+        const x = it.transform ? it.transform[4] : 0;
+        const y = it.transform ? it.transform[5] : 0;
+        const fontSize = it.transform ? Math.abs(it.transform[0] || it.transform[3] || 10) : 10;
+        if (lastY !== null && Math.abs(y - lastY) > Math.max(3, fontSize * 0.45)) {
+          pageText += '\n';
+          lastEndX = null;
+        } else if (lastEndX !== null && pageText && !pageText.endsWith(' ') && !pageText.endsWith('\n') && !str.startsWith(' ')) {
+          const gap = x - lastEndX;
+          if (gap > Math.max(1.2, fontSize * 0.16)) pageText += ' ';
+        }
+        pageText += str;
+        if (it.hasEOL) {
+          pageText += '\n';
+          lastY = null;
+          lastEndX = null;
+        } else {
+          lastY = y;
+          lastEndX = x + (it.width || 0);
+        }
+      }
+      text += pageText + '\n';
       if (onProgress) onProgress(0.35 + 0.55 * (i / Math.max(1, pdf.numPages)));
     }
     return text;
@@ -3696,7 +3725,14 @@ const KEYWORDS = {
   }
 };
 
-function classifyClause(clauseText, lang) {
+function classifyClause(clauseText, beforeDateText, lang) {
+  const immediate = (beforeDateText || '').trim().toLowerCase();
+  const prepStart = immediate.match(/(?:^|[\s,:(\-])(bắt đầu\s+từ|từ\s+ngày|từ|from|since|starting)\s*(?:ngày\s*)?$/i);
+  if (prepStart) return { type: 'start', keyword: prepStart[1] };
+
+  const prepEnd = immediate.match(/(?:^|[\s,:(\-])(đến\s+hết\s+ngày|tới\s+hết\s+ngày|đến\s+ngày|tới\s+ngày|đến|tới|trước\s+ngày|trước|until|till|to|by)\s*(?:ngày\s*)?$/i);
+  if (prepEnd) return { type: 'end', keyword: prepEnd[1] };
+
   const lower = clauseText.toLowerCase();
   const base = KEYWORDS[lang] || KEYWORDS.vi;
   const fallback = KEYWORDS.en;
@@ -3717,16 +3753,19 @@ function classifyClause(clauseText, lang) {
   return { type: 'other', keyword: '' };
 }
 
-function cleanMilestoneLabel(clause, rawMatch, type) {
+function cleanMilestoneLabel(clause, rawMatch, type, fallbackSubject = '') {
   let s = clause
     .replace(/^[\s\-–—*•+·]+/, '')
     .replace(/^\d{1,2}[.)]\s+/, '');
 
   const escaped = rawMatch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   s = s.replace(new RegExp(`(?:ngày|date|on)?\\s*${escaped}`, 'gi'), ' ');
+  s = s.replace(/(?:^|\s)(?:từ|đến|tới|from|to|until|till)\s*$/i, ' ');
+  s = s.replace(/^(?:đến|tới|từ|to|until|till|from)\s+/i, ' ');
   s = s.replace(/^[\s:：\-–—,|.;]+|[\s:：\-–—,|.;]+$/g, '').replace(/\s+/g, ' ').trim();
 
-  if (!s) return defaultLabelForType(type);
+  if (!s) s = fallbackSubject || defaultLabelForType(type);
+  if (s.length > 80) s = s.slice(0, 77).replace(/\s+\S*$/, '').trim() + '…';
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -3751,7 +3790,7 @@ function extractDates(rawText, lang = 'vi') {
     if (!trimmedLine) return;
 
     const segments = trimmedLine
-      .split(/\s*(?:[;|•]|\s[-–—]\s)\s*/)
+      .split(/(?<=[.!?])\s+(?=[\p{Lu}\d\-•*])|\s*(?:[;|•]|\s[-–—]\s)\s*/u)
       .map(s => s.trim())
       .filter(Boolean);
 
@@ -3782,6 +3821,7 @@ function extractDates(rawText, lang = 'vi') {
       if (lineMatches.length === 0) return;
       lineMatches.sort((a, b) => a.start - b.start);
 
+      let firstSubject = '';
       const seenDateInLine = new Set();
       lineMatches.forEach((item, idx) => {
         const dKey = fmtVN(item.date);
@@ -3789,14 +3829,22 @@ function extractDates(rawText, lang = 'vi') {
         seenDateInLine.add(dKey);
 
         let clause = line;
+        let beforeText = line.slice(0, item.start);
         if (lineMatches.length > 1) {
           const left = idx === 0 ? 0 : lineMatches[idx - 1].end;
           const right = idx === lineMatches.length - 1 ? line.length : item.end;
           clause = line.slice(left, right).trim();
+          beforeText = line.slice(left, item.start);
         }
 
-        const { type, keyword } = classifyClause(clause, lang);
-        const label = cleanMilestoneLabel(clause, item.raw, type);
+        const tightWindow = line.slice(Math.max(0, item.start - 55), Math.min(line.length, item.end + 45));
+        const { type, keyword } = classifyClause(clause.length <= 90 ? clause : tightWindow, beforeText, lang);
+        const label = cleanMilestoneLabel(clause, item.raw, type, firstSubject);
+        if (idx === 0 && label && label !== defaultLabelForType(type)) {
+          firstSubject = label;
+        }
+
+        const snippet = line.length > 120 ? tightWindow.trim() : line.replace(/^[\s\-–—*•+]+/, '');
 
         milestones.push({
           id: 'm-' + (++milestoneSeq),
@@ -3804,7 +3852,7 @@ function extractDates(rawText, lang = 'vi') {
           type,
           label,
           keyword,
-          context: line.replace(/^[\s\-–—*•+]+/, ''),
+          context: snippet,
           selected: true,
           source: 'file',
           _order: lineIdx * 1000 + segIdx * 100 + idx
@@ -3832,8 +3880,11 @@ function getTypeNoteText(type) {
 }
 
 function isMultiEventMode() {
+  const list = currentData.milestones;
   if (currentMode === 'manual') return currentData.manualExtras.length > 0;
-  return currentData.milestones.length > 1;
+  if (list.length <= 1) return false;
+  if (list.length === 2 && list[0].type === 'start' && list[1].type === 'end') return false;
+  return true;
 }
 
 function syncSelectionSummary() {
@@ -4194,21 +4245,28 @@ function downloadCalendarICS(singleMilestone = null) {
   let targets;
   if (singleMilestone) {
     targets = [singleMilestone];
-  } else if (currentMode === 'manual' && !isMultiEventMode() && currentData.milestones.length > 0) {
-    const startItem = currentData.milestones.find(m => m.type === 'start') || currentData.milestones[0];
-    const endItem = currentData.milestones.find(m => m.type === 'end') || currentData.milestones[currentData.milestones.length - 1];
-    const title = (currentData.customTitle || '').trim() || t('manualDefaultName');
-    targets = [{
-      id: 'manual-single',
-      date: endItem.date,
-      type: 'end',
-      label: title,
-      context: `${fmtVN(startItem.date)} → ${fmtVN(endItem.date)}`
-    }];
+  } else if (!isMultiEventMode() && currentData.milestones.length > 0) {
+    const list = currentData.milestones;
+    if (list.length === 2 && list[0].type === 'start' && list[1].type === 'end') {
+      const title = currentMode === 'manual'
+        ? ((currentData.customTitle || '').trim() || t('manualDefaultName'))
+        : (list[0].label || currentData.docTitle || t('appTitle'));
+      targets = [{
+        id: 'single-range',
+        date: list[1].date,
+        type: 'end',
+        label: title,
+        context: `${fmtVN(list[0].date)} → ${fmtVN(list[1].date)}`
+      }];
+    } else if (currentMode === 'manual') {
+      const only = list[0];
+      const title = (currentData.customTitle || '').trim() || t('manualDefaultName');
+      targets = [{ ...only, label: title }];
+    } else {
+      targets = list;
+    }
   } else {
-    targets = isMultiEventMode()
-      ? currentData.milestones.filter(m => m.selected)
-      : currentData.milestones;
+    targets = currentData.milestones.filter(m => m.selected);
   }
 
   if (targets.length === 0) {
