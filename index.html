@@ -3500,7 +3500,7 @@ function updateManualEvent(isLangChange = false) {
       sourceKey: 'manual-start',
       date: sDate,
       type: prev ? prev.type : 'start',
-      label: titleVal ? `${baseName} (${defaultLabelForType(prev ? prev.type : 'start')})` : defaultLabelForType(prev ? prev.type : 'start'),
+      label: baseName,
       keyword: '',
       context: '',
       selected: prev ? prev.selected : true,
@@ -3515,7 +3515,7 @@ function updateManualEvent(isLangChange = false) {
       sourceKey: 'manual-end',
       date: eDate,
       type: prev ? prev.type : 'end',
-      label: titleVal ? `${baseName} (${defaultLabelForType(prev ? prev.type : 'end')})` : defaultLabelForType(prev ? prev.type : 'end'),
+      label: baseName,
       keyword: '',
       context: '',
       selected: prev ? prev.selected : true,
@@ -3550,7 +3550,7 @@ function addManualMilestone() {
   const type = manualSubType.value || 'other';
   const rawLabel = manualSubTitle.value.trim();
   const baseName = manualTitle.value.trim();
-  const label = rawLabel || (baseName ? `${baseName} (${defaultLabelForType(type)})` : defaultLabelForType(type));
+  const label = rawLabel || baseName || t('manualDefaultName');
 
   currentData.manualExtras.push({
     id: 'm-' + (++milestoneSeq),
@@ -3810,7 +3810,7 @@ function cleanMilestoneLabel(clause, rawMatch, type, fallbackSubject = '') {
   const after = idx >= 0 ? clause.slice(idx + rawMatch.length) : '';
   // "ban hành trước ngày 20/10/2026 các văn bản..." -> "ban hành các văn bản..."
   let s = tidyLabelText([tidyLabelText(before), tidyLabelText(after)].filter(Boolean).join(' '));
-  if (!s) s = tidyLabelText(fallbackSubject) || defaultLabelForType(type);
+  if (!s) s = tidyLabelText(fallbackSubject);
   s = smartTrimLabel(s);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -4088,7 +4088,7 @@ function renderMilestones(animate = true) {
         </div>
         <div class="date-main-row">
           <span class="date-value">${fmtVN(m.date)}</span>
-          ${showTitleLine ? `<span class="date-title-text" title="${escapeHTML(m.context || m.label)}">${escapeHTML(m.label)}</span>` : ''}
+          ${(showTitleLine && m.label) ? `<span class="date-title-text" title="${escapeHTML(m.context || m.label)}">${escapeHTML(m.label)}</span>` : ''}
         </div>
         <span class="date-note" style="${noteStyle}">${escapeHTML(noteText)}</span>
         ${footerHtml}
