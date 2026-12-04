@@ -1329,18 +1329,29 @@ h1 {
 }
 
 .date-main-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 14px;
+}
+.date-main-row .date-value {
+  white-space: nowrap;
+  font-size: 1.08rem;
 }
 .date-title-text {
-  font-size: 13.5px;
-  font-weight: 750;
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--ux-ink);
-  line-height: 1.35;
+  line-height: 1.3;
+  text-align: end;
+  min-width: 0;
+  overflow-wrap: break-word;
   word-break: break-word;
+  hyphens: none;
+}
+@media (max-width: 340px) {
+  .main-row-stack, .date-main-row { grid-template-columns: minmax(0, 1fr); }
+  .date-title-text { text-align: start; }
 }
 .date-footer-row {
   display: flex;
@@ -3753,25 +3764,76 @@ function classifyClause(clauseText, beforeDateText, lang) {
   return { type: 'other', keyword: '' };
 }
 
-function cleanMilestoneLabel(clause, rawMatch, type, fallbackSubject = '') {
-  let s = clause
+/* Các từ chỉ "dẫn ra ngày" – đã được thể hiện bằng loại mốc nên bỏ khỏi tên, tránh câu cụt như "...ban hành trước" */
+const LABEL_EDGE_WORDS = [
+  'chậm nhất', 'muộn nhất', 'sớm nhất', 'kể từ', 'tính đến', 'cho đến', 'đến hết', 'tới hết',
+  'trước', 'sau', 'vào', 'từ', 'đến', 'tới', 'hết', 'trong', 'ngày', 'lúc', 'khi', 'hạn',
+  'và', 'hoặc', 'của', 'để', 'cho', 'với', 'tại', 'ở', 'là', 'thì', 'các', 'những', 'được', 'bởi',
+  'by', 'on', 'from', 'to', 'until', 'till', 'before', 'after', 'since', 'at', 'in', 'of', 'the', 'and', 'or', 'for', 'with', 'no later than'
+];
+const LABEL_EDGE_RE_END = new RegExp(`(?:^|[\\s,;:(\\-–—])(?:${LABEL_EDGE_WORDS.map(w => w.replace(/\s+/g, '\\s+')).join('|')})\\s*$`, 'iu');
+const LABEL_EDGE_RE_START = new RegExp(`^\\s*(?:${LABEL_EDGE_WORDS.filter(w => !['các','những','được','trong','hạn','ngày'].includes(w)).map(w => w.replace(/\s+/g, '\\s+')).join('|')})(?=[\\s,:;])\\s*`, 'iu');
+
+function tidyLabelText(str) {
+  let s = String(str || '')
     .replace(/^[\s\-–—*•+·]+/, '')
-    .replace(/^\d{1,2}[.)]\s+/, '');
+    .replace(/^\d{1,2}[.)]\s+/, '')
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/\s+/g, ' ');
+  for (let i = 0; i < 6; i++) {
+    const prev = s;
+    s = s.replace(/^[\s:：\-–—,|.;]+|[\s:：\-–—,|.;]+$/g, '');
+    s = s.replace(LABEL_EDGE_RE_END, '');
+    s = s.replace(LABEL_EDGE_RE_START, '');
+    s = s.replace(/\s*\((?:thứ\s+\S+|chủ nhật)\)\s*/gi, ' ').trim();
+    if (s === prev) break;
+  }
+  return s.replace(/\s+/g, ' ').trim();
+}
 
-  const escaped = rawMatch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  s = s.replace(new RegExp(`(?:ngày|date|on)?\\s*${escaped}`, 'gi'), ' ');
-  s = s.replace(/(?:^|\s)(?:từ|đến|tới|from|to|until|till)\s*$/i, ' ');
-  s = s.replace(/^(?:đến|tới|từ|to|until|till|from)\s+/i, ' ');
-  s = s.replace(/^[\s:：\-–—,|.;]+|[\s:：\-–—,|.;]+$/g, '').replace(/\s+/g, ' ').trim();
+function smartTrimLabel(s, max = 140) {
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  let cut = Math.max(head.lastIndexOf(','), head.lastIndexOf(';'), head.lastIndexOf(':'));
+  if (cut < max * 0.5) {
+    const m = [...head.matchAll(/\s(?:và|để|nhằm|theo|trong|hoặc|and|to|for)\s/gi)].pop();
+    cut = m ? m.index : -1;
+  }
+  if (cut < max * 0.5) cut = head.lastIndexOf(' ');
+  const out = tidyLabelText(head.slice(0, cut > 0 ? cut : max));
+  return out + '…';
+}
 
-  if (!s) s = fallbackSubject || defaultLabelForType(type);
-  if (s.length > 80) s = s.slice(0, 77).replace(/\s+\S*$/, '').trim() + '…';
+function cleanMilestoneLabel(clause, rawMatch, type, fallbackSubject = '') {
+  const idx = clause.indexOf(rawMatch);
+  const before = idx >= 0 ? clause.slice(0, idx) : clause;
+  const after = idx >= 0 ? clause.slice(idx + rawMatch.length) : '';
+  // "ban hành trước ngày 20/10/2026 các văn bản..." -> "ban hành các văn bản..."
+  let s = tidyLabelText([tidyLabelText(before), tidyLabelText(after)].filter(Boolean).join(' '));
+  if (!s) s = tidyLabelText(fallbackSubject) || defaultLabelForType(type);
+  s = smartTrimLabel(s);
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* Nối các dòng bị ngắt giữa câu (PDF/Word xuống dòng thị giác): dòng sau bắt đầu chữ thường => cùng câu */
+function reflowLines(lines) {
+  const out = [];
+  for (const raw of lines) {
+    const ln = raw.trim();
+    if (!ln) { out.push(''); continue; }
+    const prev = out.length ? out[out.length - 1] : '';
+    if (prev && /^\p{Ll}/u.test(ln) && !/[.!?:;|]$/.test(prev) && !prev.includes(' | ') && !ln.includes(' | ')) {
+      out[out.length - 1] = prev + ' ' + ln;
+    } else {
+      out.push(ln);
+    }
+  }
+  return out;
 }
 
 function extractDates(rawText, lang = 'vi') {
   const normalized = String(rawText || '').replace(/\r\n?/g, '\n');
-  const lines = normalized.split('\n');
+  const lines = reflowLines(normalized.split('\n'));
 
   let docTitle = '';
   for (const ln of lines) {
@@ -3822,6 +3884,13 @@ function extractDates(rawText, lang = 'vi') {
       lineMatches.sort((a, b) => a.start - b.start);
 
       let firstSubject = '';
+      let lineSubject = line;
+      [...lineMatches].sort((a, b) => b.start - a.start).forEach(it => {
+        const left = lineSubject.slice(0, it.start)
+          .replace(/(?<=^|\s)(?:(?:kể từ|tính đến|cho đến|đến hết|tới hết|chậm nhất|muộn nhất|từ|đến|tới|trước|sau|vào|hết|ngày|lúc|by|on|from|to|until|till|before|after|since)\s+)+$/iu, '');
+        lineSubject = left + ' ' + lineSubject.slice(it.end);
+      });
+      lineSubject = tidyLabelText(lineSubject);
       const seenDateInLine = new Set();
       lineMatches.forEach((item, idx) => {
         const dKey = fmtVN(item.date);
@@ -3839,7 +3908,7 @@ function extractDates(rawText, lang = 'vi') {
 
         const tightWindow = line.slice(Math.max(0, item.start - 55), Math.min(line.length, item.end + 45));
         const { type, keyword } = classifyClause(clause.length <= 90 ? clause : tightWindow, beforeText, lang);
-        const label = cleanMilestoneLabel(clause, item.raw, type, firstSubject);
+        const label = cleanMilestoneLabel(clause, item.raw, type, firstSubject || lineSubject);
         if (idx === 0 && label && label !== defaultLabelForType(type)) {
           firstSubject = label;
         }
@@ -3917,6 +3986,29 @@ function syncSelectionSummary() {
   }
 }
 
+
+/* Chữ tên mốc càng dài càng nhỏ dần cho vừa tối đa 3 dòng; không cắt nội dung */
+function fitMilestoneTitles() {
+  resultList.querySelectorAll('.date-title-text').forEach(el => {
+    if (!el.offsetWidth) return;
+    const len = (el.textContent || '').length;
+    let size = Math.max(9.5, 12.5 - Math.max(0, len - 28) * 0.03);
+    const MIN = 9, MAX_LINES = 3;
+    el.style.fontSize = size + 'px';
+    while (size > MIN && el.offsetHeight > size * 1.3 * MAX_LINES + 1) {
+      size -= 0.25;
+      el.style.fontSize = size + 'px';
+    }
+  });
+}
+let _fitRaf = 0;
+function scheduleFitTitles() {
+  cancelAnimationFrame(_fitRaf);
+  _fitRaf = requestAnimationFrame(fitMilestoneTitles);
+}
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(scheduleFitTitles).observe(resultList);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFitTitles);
+
 function renderMilestones(animate = true) {
   const list = currentData.milestones;
   if (!list || list.length === 0) {
@@ -3977,10 +4069,9 @@ function renderMilestones(animate = true) {
       ? `<span class="date-label">${escapeHTML(m.type === 'start' ? t('dateStartLabel') : t('dateEndLabel'))}</span>`
       : `<select class="type-badge-select ${m.type}" aria-label="Category">${optionsHtml}</select>`;
 
-    const footerHtml = multi ? `
+    const footerHtml = (multi && m.source === 'manual-extra') ? `
       <div class="date-footer-row">
-        <button type="button" class="btn-dl-one">${escapeHTML(t('btnDownloadOne'))}</button>
-        ${m.source === 'manual-extra' ? `<button type="button" class="btn-remove-milestone" aria-label="Remove">✕</button>` : ''}
+        <button type="button" class="btn-remove-milestone" aria-label="Remove">✕</button>
       </div>
     ` : '';
 
@@ -3997,16 +4088,17 @@ function renderMilestones(animate = true) {
         </div>
         <div class="date-main-row">
           <span class="date-value">${fmtVN(m.date)}</span>
-          ${showTitleLine ? `<span class="date-title-text">${escapeHTML(m.label)}</span>` : ''}
+          ${showTitleLine ? `<span class="date-title-text" title="${escapeHTML(m.context || m.label)}">${escapeHTML(m.label)}</span>` : ''}
         </div>
         <span class="date-note" style="${noteStyle}">${escapeHTML(noteText)}</span>
-        ${m.keyword ? `<span class="date-note">${escapeHTML(t('keywordPrefix'))} "${escapeHTML(m.keyword)}"</span>` : ''}
         ${footerHtml}
       </div>
     `;
   });
 
   resultList.innerHTML = html;
+  fitMilestoneTitles();
+  scheduleFitTitles();
   syncSelectionSummary();
   return true;
 }
